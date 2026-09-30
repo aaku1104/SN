@@ -1,0 +1,633 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScheduNova &mdash; Plan Less. Live More.</title>
+<style>
+  :root{
+    --paper:#FDFBF7;
+    --paper-2:#F6F0E8;
+    --navy:#10173F;
+    --navy-deep:#050914;
+    --ink:#2B2A33;
+    --ink-soft:#68666F;
+
+    --pink:#C41E5C;      --pink-soft:#EBC2D2;
+    --lavender:#4F3F82;  --lavender-soft:#D2CBE6;
+    --orange:#C2530F;    --orange-soft:#E9C7AA;
+    --yellow:#B8860B;    --yellow-soft:#E6D6A8;
+
+    --glass-bg: rgba(255,255,255,.42);
+    --glass-bg-strong: rgba(255,255,255,.72);
+    --glass-border: rgba(255,255,255,.75);
+    --glass-shadow: 0 20px 60px -20px rgba(20,31,99,.25), 0 2px 8px rgba(20,31,99,.06);
+
+    --font-display:'Bodoni MT','Didot','Big Caslon','Playfair Display',Georgia,'Times New Roman',serif;
+    --font-sans:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+
+  *{box-sizing:border-box;}
+  html{background:var(--paper);}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-sans);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--lavender-soft);color:var(--navy-deep);}
+
+  a{color:inherit;text-decoration:none;}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+  h1,h2,h3,p{margin:0;}
+
+  :focus-visible{outline:2px solid var(--navy);outline-offset:4px;border-radius:4px;}
+
+  /* ---------- smooth-scroll rig ---------- */
+  #wrapper{position:fixed;top:0;left:0;width:100%;will-change:transform;}
+  #scroll-spacer{width:1px;}
+
+  .glass{
+    background:var(--glass-bg);
+    backdrop-filter:blur(22px) saturate(160%);
+    -webkit-backdrop-filter:blur(22px) saturate(160%);
+    border:1px solid var(--glass-border);
+    box-shadow:var(--glass-shadow);
+  }
+
+  .reveal{opacity:0;transform:translateY(38px);
+    transition:opacity 1.1s cubic-bezier(.16,1,.3,1), transform 1.2s cubic-bezier(.16,1,.3,1);}
+  .reveal.in-view{opacity:1;transform:translateY(0);}
+
+  .card-reveal{opacity:0;transform:translateY(52px);
+    transition:opacity 1.2s cubic-bezier(.16,1,.3,1), transform 1.3s cubic-bezier(.16,1,.3,1);}
+  .card-reveal.in-view{opacity:1;transform:translateY(0);}
+
+  /* ---------- decorative blobs ---------- */
+  .blob-parallax,.blob-parallax-pin{position:absolute;inset:0;pointer-events:none;z-index:0;}
+  .blob-shape{
+    position:absolute;
+    filter:blur(30px);
+    opacity:.55;
+    border-radius:44% 56% 62% 38% / 48% 42% 58% 52%;
+    animation:float 16s ease-in-out infinite alternate;
+  }
+  @keyframes float{
+    0%{transform:translate(0,0) rotate(0deg) scale(1);}
+    50%{transform:translate(2%,-3%) rotate(6deg) scale(1.04);}
+    100%{transform:translate(-3%,2%) rotate(-4deg) scale(.98);}
+  }
+
+  .blob-hero{
+    width:min(70vw,760px);height:min(70vw,760px);
+    top:-14%;left:50%;transform:translateX(-50%);
+    background:
+      radial-gradient(circle at 30% 30%, var(--pink) 0%, transparent 55%),
+      radial-gradient(circle at 60% 40%, var(--lavender) 0%, transparent 55%),
+      radial-gradient(circle at 55% 70%, var(--orange) 0%, transparent 58%);
+  }
+  .blob-section{
+    width:min(72vw,760px);height:min(72vw,760px);
+    top:10vh;left:-10%;
+    background:
+      radial-gradient(circle at 40% 40%, var(--yellow) 0%, transparent 60%),
+      radial-gradient(circle at 65% 60%, var(--orange) 0%, transparent 62%);
+    opacity:.7;
+  }
+
+  /* ---------- hero-to-section scroll transition ---------- */
+  #scene-transition{
+    position:fixed;inset:0;pointer-events:none;
+    overflow:hidden;
+  }
+  .scene-blob{
+    position:absolute;left:0;top:0;width:0;height:0;
+    border-radius:44% 56% 62% 38% / 48% 42% 58% 52%;
+    filter:blur(30px);
+    opacity:0;
+    will-change:transform,opacity,width,height;
+  }
+  .scene-blob-a{
+    background:
+      radial-gradient(circle at 38% 36%, var(--pink) 0%, transparent 60%),
+      radial-gradient(circle at 62% 62%, var(--lavender) 0%, transparent 62%);
+  }
+  .scene-blob-b{
+    background:
+      radial-gradient(circle at 40% 38%, var(--yellow) 0%, transparent 60%),
+      radial-gradient(circle at 63% 64%, var(--orange) 0%, transparent 62%);
+  }
+
+  /* ---------- nav ---------- */
+  #nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1.1rem clamp(.9rem,5vw,3.5rem);
+    background:transparent;border-bottom:1px solid transparent;box-shadow:none;
+  }
+  .nav-logo{
+    font-family:var(--font-display);font-style:italic;white-space:nowrap;
+    font-size:clamp(1.05rem,4vw,1.35rem);color:var(--navy);letter-spacing:.01em;
+  }
+  .nav-links{display:flex;align-items:center;gap:clamp(.6rem,3vw,2.25rem);}
+  .nav-links a{
+    font-family:var(--font-display);font-size:clamp(.62rem,2.4vw,.82rem);letter-spacing:clamp(.05em,1vw,.16em);
+    white-space:nowrap;
+    text-transform:uppercase;color:var(--navy);opacity:.82;
+    position:relative;padding-bottom:.2rem;
+    transition:opacity .3s var(--ease);
+  }
+  .nav-links a::after{
+    content:'';position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--navy);
+    transition:width .35s var(--ease);
+  }
+  .nav-links a:hover{opacity:1;}
+  .nav-links a:hover::after{width:100%;}
+  .nav-links .nav-cta{
+    padding:.5rem clamp(.7rem,3vw,1.3rem);border-radius:999px;
+    background:var(--navy-deep);color:var(--paper);opacity:1;
+  }
+  .nav-links .nav-cta::after{display:none;}
+  .nav-links .nav-cta:hover{background:var(--navy);}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;min-height:100vh;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;
+    padding:6rem 1.5rem 4rem;overflow-x:hidden;
+  }
+  .hero-glow{
+    position:absolute;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(480px circle at var(--mx,50%) var(--my,38%), rgba(255,255,255,.65), transparent 60%);
+    mix-blend-mode:soft-light;
+  }
+  .hero-inner{position:relative;z-index:2;}
+  .wordmark{
+    font-family:var(--font-display);font-style:italic;font-weight:400;
+    font-size:clamp(3.4rem,11vw,8rem);color:var(--navy);
+    line-height:1;letter-spacing:.005em;
+  }
+  .tagline{
+    margin-top:1.4rem;
+    font-family:var(--font-display);font-size:clamp(.95rem,1.6vw,1.15rem);
+    letter-spacing:.42em;text-transform:uppercase;color:var(--navy);opacity:.78;
+    padding-left:.42em;
+  }
+  .scroll-cue{
+    position:absolute;bottom:2.4rem;left:50%;transform:translateX(-50%);z-index:2;
+    width:1px;height:56px;background:linear-gradient(var(--navy),transparent);opacity:.5;
+    overflow:hidden;
+  }
+  .scroll-cue span{
+    display:block;width:100%;height:30%;background:var(--navy);
+    animation:scrollcue 2.2s ease-in-out infinite;
+  }
+  @keyframes scrollcue{
+    0%{transform:translateY(-100%);}
+    60%,100%{transform:translateY(230%);}
+  }
+
+  /* ---------- what we do ---------- */
+  .what-we-do{position:relative;padding:9rem 1.5rem 6rem;}
+  .section-head{
+    position:relative;z-index:2;max-width:640px;margin:0 auto 5.5rem;text-align:center;
+  }
+  .section-title{
+    font-family:var(--font-display);font-style:normal;font-weight:600;
+    font-size:clamp(2.6rem,7vw,4.6rem);color:var(--navy);line-height:1;margin-top:0;
+  }
+  .section-sub{
+    margin:1.6rem auto 0;max-width:46ch;
+    font-size:1.02rem;line-height:1.75;color:var(--ink-soft);
+  }
+
+  .stack{position:relative;z-index:2;max-width:840px;margin:0 auto;}
+  .card{position:sticky;padding-top:6vh;}
+  .card-inner{
+    border-radius:20px;padding:clamp(2rem,4vw,3.4rem);
+    transform-origin:center top;
+    transition:filter .15s linear;
+    will-change:transform;
+  }
+  .card-inner.glass{
+    background:rgba(255,255,255,.36);
+    backdrop-filter:blur(36px) saturate(175%);
+    -webkit-backdrop-filter:blur(36px) saturate(175%);
+  }
+  .card-top{margin-bottom:1.2rem;}
+  .card-num{
+    display:inline-block;
+    font-family:var(--font-display);font-style:normal;font-weight:600;
+    font-size:clamp(1.5rem,2.6vw,1.9rem);
+    color:var(--accent);letter-spacing:.03em;
+  }
+  .card-num::after{
+    content:'';display:block;width:32px;height:3px;margin-top:.6rem;
+    background:var(--accent);border-radius:2px;
+  }
+  .card-title{
+    font-family:var(--font-display);font-style:normal;font-weight:600;
+    font-size:clamp(1.7rem,3.2vw,2.3rem);color:var(--navy);
+  }
+  .card-kicker{
+    margin-top:.6rem;font-family:var(--font-display);font-style:normal;font-weight:600;
+    font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);
+  }
+  .card-body{margin-top:1rem;max-width:56ch;font-size:1rem;line-height:1.75;color:var(--ink);}
+  .voice-chip{
+    margin-top:1.4rem;display:inline-flex;align-items:center;gap:.6rem;
+    padding:.7rem 1.2rem;border-radius:999px;
+    background:var(--paper);border:1px solid rgba(16,23,63,.18);
+    font-family:var(--font-display);font-style:italic;color:var(--navy);font-size:.98rem;
+  }
+  .voice-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 0 var(--accent-soft);animation:pulse 1.8s ease-in-out infinite;}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(0,0,0,.18);}
+    70%{box-shadow:0 0 0 10px rgba(0,0,0,0);}
+    100%{box-shadow:0 0 0 0 rgba(0,0,0,0);}
+  }
+
+  /* ---------- get started ---------- */
+  .get-started{
+    position:relative;padding:9rem 1.5rem 3rem;text-align:center;overflow:hidden;
+  }
+  .cta-sub{
+    position:relative;z-index:2;margin:1.5rem auto 0;max-width:40ch;
+    font-size:1.02rem;line-height:1.75;color:var(--ink-soft);
+  }
+  .cta-row{
+    position:relative;z-index:2;
+    margin-top:3rem;display:flex;gap:1.1rem;justify-content:center;flex-wrap:wrap;
+  }
+  .btn{
+    padding:1rem 2.6rem;border-radius:999px;
+    font-family:var(--font-display);font-size:.92rem;letter-spacing:.18em;text-transform:uppercase;
+    transition:transform .35s var(--ease), box-shadow .35s var(--ease), background .35s var(--ease), color .35s var(--ease);
+  }
+  .btn-primary{
+    background:var(--navy-deep);color:var(--paper);
+    box-shadow:0 14px 34px -12px rgba(10,17,64,.55);
+  }
+  .btn-primary:hover{transform:translateY(-3px);box-shadow:0 20px 40px -12px rgba(10,17,64,.6);background:var(--navy);}
+  .btn-ghost{
+    color:var(--navy);
+    background:var(--glass-bg);
+    backdrop-filter:blur(18px) saturate(160%);
+    -webkit-backdrop-filter:blur(18px) saturate(160%);
+    border:1px solid var(--glass-border);
+    box-shadow:var(--glass-shadow);
+  }
+  .btn-ghost:hover{transform:translateY(-3px);background:var(--glass-bg-strong);}
+  .btn:active{transform:translateY(0) scale(.97);}
+
+  /* ---------- footer ---------- */
+  .site-footer{position:relative;z-index:2;padding:.75rem 1.5rem 2.8rem;}
+  .footer-inner{
+    max-width:1080px;margin:0 auto;padding-top:1.1rem;
+    border-top:1px solid rgba(20,31,99,.14);
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;
+  }
+  .footer-logo{font-family:var(--font-display);font-style:italic;font-size:1.05rem;color:var(--navy);}
+  .footer-tag{
+    font-family:var(--font-display);font-size:.78rem;letter-spacing:.32em;
+    text-transform:uppercase;color:var(--navy);opacity:.7;
+  }
+
+  @media (max-width:640px){
+    .card{padding-top:4vh;}
+    .footer-inner{flex-direction:column;align-items:flex-start;gap:.8rem;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .blob-shape{animation:none;}
+    .scroll-cue span{animation:none;}
+    .voice-dot{animation:none;}
+    .reveal,.card-reveal{transition:opacity .3s linear;transform:none;}
+    .reveal.in-view,.card-reveal.in-view{transform:none;}
+  }
+</style>
+
+<div id="scene-transition" aria-hidden="true">
+  <div class="scene-blob scene-blob-a"></div>
+  <div class="scene-blob scene-blob-b"></div>
+</div>
+
+<div id="wrapper">
+
+  <nav id="nav">
+    <span class="nav-logo">ScheduNova</span>
+    <div class="nav-links">
+      <a href="#get-started" data-scroll class="nav-cta">Get Started</a>
+    </div>
+  </nav>
+
+  <header class="hero" id="hero">
+    <div class="blob-parallax" data-speed="0.18"><div class="blob-shape blob-hero"></div></div>
+    <div class="hero-glow"></div>
+    <div class="hero-inner">
+      <h1 class="wordmark">ScheduNova</h1>
+      <p class="tagline">Plan less. Live more.</p>
+    </div>
+    <div class="scroll-cue"><span></span></div>
+  </header>
+
+  <section class="what-we-do" id="what-we-do">
+    <div class="blob-parallax-pin"><div class="blob-shape blob-section"></div></div>
+
+    <div class="section-head reveal">
+      <h2 class="section-title">What We Do</h2>
+      <p class="section-sub">Six quiet capabilities working underneath every day you plan.</p>
+    </div>
+
+    <div class="stack">
+
+      <article class="card" style="z-index:1;--accent:var(--lavender);--accent-soft:var(--lavender-soft);">
+        <div class="card-reveal">
+        <div class="card-inner glass">
+          <div class="card-top">
+            <span class="card-num">01</span>
+          </div>
+          <h3 class="card-title">Understands You</h3>
+          <p class="card-kicker">Learns your lifestyle before making decisions.</p>
+          <p class="card-body">Instead of creating generic schedules, Nova first understands your daily routine, working hours, priorities, habits, deadlines and personal goals to build a schedule that actually fits your life.</p>
+        </div>
+        </div>
+      </article>
+
+      <article class="card" style="z-index:2;--accent:var(--orange);--accent-soft:var(--orange-soft);">
+        <div class="card-reveal">
+        <div class="card-inner glass">
+          <div class="card-top">
+            <span class="card-num">02</span>
+          </div>
+          <h3 class="card-title">Plans Your Day</h3>
+          <p class="card-kicker">Every day starts with clarity.</p>
+          <p class="card-body">Nova intelligently prepares your daily schedule by organizing meetings, classes, study sessions, workouts and personal commitments into an optimized timeline.</p>
+        </div>
+        </div>
+      </article>
+
+      <article class="card" style="z-index:3;--accent:var(--pink);--accent-soft:var(--pink-soft);">
+        <div class="card-reveal">
+        <div class="card-inner glass">
+          <div class="card-top">
+            <span class="card-num">03</span>
+          </div>
+          <h3 class="card-title">Adapts to Change</h3>
+          <p class="card-kicker">Life changes. Your schedule should too.</p>
+          <p class="card-body">When plans change unexpectedly, Nova instantly reorganizes your day, resolving conflicts and suggesting the best possible alternatives without requiring you to manually rebuild your schedule.</p>
+        </div>
+        </div>
+      </article>
+
+      <article class="card" style="z-index:4;--accent:var(--yellow);--accent-soft:var(--yellow-soft);">
+        <div class="card-reveal">
+        <div class="card-inner glass">
+          <div class="card-top">
+            <span class="card-num">04</span>
+          </div>
+          <h3 class="card-title">Keeps You Ahead</h3>
+          <p class="card-kicker">Never miss what matters.</p>
+          <p class="card-body">From exams and project deadlines to meetings and appointments, Nova proactively reminds you at the right moment instead of overwhelming you with constant notifications.</p>
+        </div>
+        </div>
+      </article>
+
+      <article class="card" style="z-index:5;--accent:var(--lavender);--accent-soft:var(--lavender-soft);">
+        <div class="card-reveal">
+        <div class="card-inner glass">
+          <div class="card-top">
+            <span class="card-num">05</span>
+          </div>
+          <h3 class="card-title">Speaks Naturally</h3>
+          <p class="card-kicker">Just talk to Nova. No complicated menus.</p>
+          <p class="card-body">Simply press the voice button and tell Nova what changed. Nova understands, updates your schedule and explains the new plan back to you.</p>
+          <div class="voice-chip"><span class="voice-dot"></span>&ldquo;Move tomorrow&rsquo;s meeting to 5&nbsp;PM.&rdquo;</div>
+        </div>
+        </div>
+      </article>
+
+      <article class="card" style="z-index:6;--accent:var(--orange);--accent-soft:var(--orange-soft);">
+        <div class="card-reveal">
+        <div class="card-inner glass">
+          <div class="card-top">
+            <span class="card-num">06</span>
+          </div>
+          <h3 class="card-title">Grows With You</h3>
+          <p class="card-kicker">The more you use Nova, the smarter it becomes.</p>
+          <p class="card-body">Over time Nova learns your routines, preferences and work patterns to make increasingly personalized recommendations and better scheduling decisions.</p>
+        </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="get-started" id="get-started">
+    <div class="reveal">
+      <h2 class="section-title">Get Started</h2>
+      <p class="cta-sub">Bring your calendar, your classes and your chaos. Nova takes it from here.</p>
+      <div class="cta-row">
+        <button class="btn btn-primary" type="button">Login</button>
+        <button class="btn btn-ghost" type="button">Signup</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-logo">ScheduNova</span>
+      <span class="footer-tag">Plan less. Live more.</span>
+    </div>
+  </footer>
+
+</div>
+<div id="scroll-spacer"></div>
+
+<script>
+(function(){
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- reveal on view ---- */
+  var revealEls = document.querySelectorAll('.reveal, .card-reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('in-view');
+        }
+      });
+    }, {threshold:0.2, rootMargin:'0px 0px -8% 0px'});
+    revealEls.forEach(function(el){
+      io.observe(el);
+    });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in-view'); });
+  }
+
+  /* ---- smooth lerp scroll + parallax + card stacking ---- */
+  var wrapper = document.getElementById('wrapper');
+  var spacer = document.getElementById('scroll-spacer');
+  var blobs = Array.prototype.slice.call(document.querySelectorAll('.blob-parallax'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var whatWeDoEl = document.getElementById('what-we-do');
+  var sectionBlobWrap = document.querySelector('.blob-parallax-pin');
+  var sceneBlobA = document.querySelector('.scene-blob-a');
+  var sceneBlobB = document.querySelector('.scene-blob-b');
+  var heroBlobEl = document.querySelector('.blob-hero');
+  var sectionBlobEl = document.querySelector('.blob-section');
+
+  var current = window.scrollY || 0;
+  var target = current;
+  var whatWeDoTop = 0;
+
+  function setSpacerHeight(){
+    spacer.style.height = wrapper.scrollHeight + 'px';
+    whatWeDoTop = whatWeDoEl.offsetTop;
+  }
+  setSpacerHeight();
+  if('ResizeObserver' in window){
+    var ro = new ResizeObserver(setSpacerHeight);
+    ro.observe(wrapper);
+  } else {
+    window.addEventListener('load', setSpacerHeight);
+    window.addEventListener('resize', setSpacerHeight);
+  }
+
+  function smoothstep(e0, e1, x){
+    var t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function updateSceneTransition(){
+    if(!sceneBlobA || !sceneBlobB || !heroBlobEl || !sectionBlobEl) return;
+    var vh = window.innerHeight;
+    var zoneStart = whatWeDoTop - vh * 0.95;
+    var zoneEnd = whatWeDoTop + vh * 0.25;
+    var p = zoneEnd > zoneStart ? (current - zoneStart) / (zoneEnd - zoneStart) : 0;
+    p = Math.max(0, Math.min(1, p));
+
+    var sectionEnd = whatWeDoTop + whatWeDoEl.offsetHeight;
+    var exitFade = 1 - smoothstep(sectionEnd - vh * 0.6, sectionEnd - vh * 0.15, current);
+
+    heroBlobEl.style.opacity = (0.55 * (1 - smoothstep(0, 0.16, p))).toFixed(3);
+    sectionBlobEl.style.opacity = (0.7 * smoothstep(0.84, 1, p) * exitFade).toFixed(3);
+
+    var envelope = Math.min(smoothstep(0, 0.06, p), 1 - smoothstep(0.94, 1, p));
+    if(envelope <= 0.002){
+      sceneBlobA.style.opacity = 0;
+      sceneBlobB.style.opacity = 0;
+      return;
+    }
+
+    var heroRect = heroBlobEl.getBoundingClientRect();
+    var sectionRect = sectionBlobEl.getBoundingClientRect();
+    var heroCx = heroRect.left + heroRect.width / 2;
+    var heroCy = heroRect.top + heroRect.height / 2;
+    var secCx = sectionRect.left + sectionRect.width / 2;
+    var secCy = sectionRect.top + sectionRect.height / 2;
+    var heroSize = (heroRect.width + heroRect.height) / 2;
+    var secSize = (sectionRect.width + sectionRect.height) / 2;
+
+    var travel = smoothstep(0, 1, p);
+    var cx = heroCx + (secCx - heroCx) * travel;
+    var cy = heroCy + (secCy - heroCy) * travel;
+    var baseSize = heroSize + (secSize - heroSize) * travel;
+    var pulse = Math.sin(p * Math.PI) * 0.2;
+    var size = baseSize * (1 + pulse);
+    var tilt = Math.sin(p * Math.PI) * 14;
+    var rotate = -5 + travel * 14;
+
+    var transformStr = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px) translate(-50%,-50%) perspective(1000px) rotateX(' + tilt.toFixed(2) + 'deg) rotate(' + rotate.toFixed(2) + 'deg)';
+
+    var aOpacity = envelope * (1 - smoothstep(0.4, 0.62, p));
+    var bOpacity = envelope * smoothstep(0.4, 0.62, p);
+
+    sceneBlobA.style.width = size.toFixed(1) + 'px';
+    sceneBlobA.style.height = size.toFixed(1) + 'px';
+    sceneBlobA.style.transform = transformStr;
+    sceneBlobA.style.opacity = aOpacity.toFixed(3);
+
+    sceneBlobB.style.width = size.toFixed(1) + 'px';
+    sceneBlobB.style.height = size.toFixed(1) + 'px';
+    sceneBlobB.style.transform = transformStr;
+    sceneBlobB.style.opacity = bOpacity.toFixed(3);
+  }
+
+  function updateStack(){
+    for(var i=0;i<cards.length-1;i++){
+      var card = cards[i];
+      var next = cards[i+1];
+      var cardRect = card.getBoundingClientRect();
+      var nextRect = next.getBoundingClientRect();
+      var range = window.innerHeight * 0.55;
+      var raw = 1 - (nextRect.top - cardRect.top) / range;
+      if(raw < 0) raw = 0;
+      if(raw > 1) raw = 1;
+      var inner = card.querySelector('.card-inner');
+      inner.style.transform = 'perspective(1400px) scale(' + (1 - raw*0.07).toFixed(3) + ') translateY(' + (raw*-14).toFixed(2) + 'px) rotateX(' + (raw*3).toFixed(2) + 'deg)';
+      inner.style.filter = 'brightness(' + (1 - raw*0.1).toFixed(3) + ')';
+    }
+    var last = cards[cards.length-1];
+    if(last){
+      var li = last.querySelector('.card-inner');
+      li.style.transform = 'perspective(1400px) scale(1) translateY(0) rotateX(0deg)';
+    }
+  }
+
+  function frame(){
+    target = window.scrollY || window.pageYOffset || 0;
+    current += (target - current) * (reduced ? 1 : 0.09);
+    if(Math.abs(target-current) < 0.05) current = target;
+
+    if(!reduced){
+      wrapper.style.transform = 'translateY(' + (-current).toFixed(2) + 'px)';
+    } else {
+      wrapper.style.transform = 'none';
+    }
+
+    blobs.forEach(function(b){
+      var speed = parseFloat(b.getAttribute('data-speed')) || 0.1;
+      b.style.transform = 'translateY(' + (current*speed).toFixed(2) + 'px)';
+    });
+
+    if(sectionBlobWrap){
+      var releaseRange = Math.max(0, whatWeDoEl.offsetHeight - window.innerHeight * 0.2);
+      var pinOffset = Math.max(0, Math.min(releaseRange, current - whatWeDoTop));
+      sectionBlobWrap.style.transform = 'translateY(' + pinOffset.toFixed(2) + 'px)';
+    }
+
+    updateStack();
+    if(!reduced){ updateSceneTransition(); }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ---- nav smooth scroll ---- */
+  document.querySelectorAll('[data-scroll]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if(!el) return;
+      var elTop = el.getBoundingClientRect().top + (window.scrollY || 0);
+      window.scrollTo({top: elTop, behavior: reduced ? 'auto' : 'auto'});
+    });
+  });
+
+  /* ---- hero cursor glow ---- */
+  var hero = document.getElementById('hero');
+  if(hero && !reduced){
+    hero.addEventListener('mousemove', function(e){
+      var r = hero.getBoundingClientRect();
+      var mx = ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%';
+      var my = ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%';
+      hero.style.setProperty('--mx', mx);
+      hero.style.setProperty('--my', my);
+    });
+  }
+})();
+</script>

@@ -1,0 +1,591 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScheduNova &mdash; Dashboard</title>
+<style>
+  :root{
+    --paper:#FDFBF7;
+    --paper-2:#F6F0E8;
+    --navy:#10173F;
+    --navy-deep:#050914;
+    --ink:#2B2A33;
+    --ink-soft:#68666F;
+
+    --pink:#C41E5C;      --pink-soft:#EBC2D2;
+    --lavender:#4F3F82;  --lavender-soft:#D2CBE6;
+    --orange:#C2530F;    --orange-soft:#E9C7AA;
+    --yellow:#B8860B;    --yellow-soft:#E6D6A8;
+
+    --glass-bg: rgba(255,255,255,.42);
+    --glass-bg-strong: rgba(255,255,255,.72);
+    --glass-border: rgba(255,255,255,.75);
+    --glass-shadow: 0 20px 60px -20px rgba(20,31,99,.25), 0 2px 8px rgba(20,31,99,.06);
+
+    --font-display:'Bodoni MT','Didot','Big Caslon','Playfair Display',Georgia,'Times New Roman',serif;
+    --font-sans:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+
+  *{box-sizing:border-box;}
+  html{background:var(--paper);}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-sans);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--lavender-soft);color:var(--navy-deep);}
+  a{color:inherit;text-decoration:none;}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+  h1,h2,p{margin:0;}
+  table{border-collapse:collapse;}
+  :focus-visible{outline:2px solid var(--navy);outline-offset:3px;border-radius:4px;}
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+
+  .glass{
+    background:var(--glass-bg);
+    backdrop-filter:blur(30px) saturate(170%);
+    -webkit-backdrop-filter:blur(30px) saturate(170%);
+    border:1px solid var(--glass-border);
+    box-shadow:var(--glass-shadow);
+  }
+
+  /* ---------- smooth-scroll rig (same rig as homepage) ---------- */
+  #wrapper{position:fixed;top:0;left:0;width:100%;will-change:transform;}
+  #scroll-spacer{width:1px;}
+
+  .reveal{opacity:0;transform:translateY(38px);
+    transition:opacity 1.1s cubic-bezier(.16,1,.3,1), transform 1.2s cubic-bezier(.16,1,.3,1);}
+  .reveal.in-view{opacity:1;transform:translateY(0);}
+  .reveal-d1{transition-delay:.08s;}
+  .reveal-d2{transition-delay:.16s;}
+  .reveal-d3{transition-delay:.24s;}
+  .reveal-d4{transition-delay:.32s;}
+
+  /* ---------- decorative blobs ---------- */
+  .blob-parallax{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .blob-shape{
+    position:absolute;
+    filter:blur(36px);
+    opacity:.5;
+    border-radius:44% 56% 62% 38% / 48% 42% 58% 52%;
+    animation:float 19s ease-in-out infinite alternate;
+  }
+  @keyframes float{
+    0%{transform:translate(0,0) rotate(0deg) scale(1);}
+    50%{transform:translate(2%,-3%) rotate(6deg) scale(1.04);}
+    100%{transform:translate(-3%,2%) rotate(-4deg) scale(.98);}
+  }
+  .blob-dash{
+    width:min(64vw,700px);height:min(64vw,700px);
+    top:-22%;left:50%;transform:translateX(-50%);
+    background:
+      radial-gradient(circle at 32% 30%, var(--pink) 0%, transparent 56%),
+      radial-gradient(circle at 62% 45%, var(--lavender) 0%, transparent 58%),
+      radial-gradient(circle at 55% 72%, var(--orange) 0%, transparent 60%);
+  }
+  .page-glow{
+    position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(560px circle at var(--mx,50%) var(--my,30%), rgba(255,255,255,.6), transparent 62%);
+    mix-blend-mode:soft-light;
+  }
+
+  /* ---------- nav ---------- */
+  #nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1.1rem clamp(1.25rem,5vw,3.5rem);
+  }
+  .nav-logo{
+    font-family:var(--font-display);font-style:italic;white-space:nowrap;
+    font-size:clamp(1.05rem,4vw,1.35rem);color:var(--navy);letter-spacing:.01em;
+  }
+  .nav-right{display:flex;align-items:center;gap:1rem;}
+  .icon-btn{
+    width:34px;height:34px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--navy);
+    transition:background .25s var(--ease);
+  }
+  .icon-btn:hover{background:rgba(16,23,63,.08);}
+  .icon-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .nav-link{
+    font-family:var(--font-display);font-size:.78rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--navy);opacity:.75;
+    position:relative;padding-bottom:.15rem;
+    transition:opacity .3s var(--ease);
+  }
+  .nav-link::after{
+    content:'';position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--navy);
+    transition:width .35s var(--ease);
+  }
+  .nav-link:hover{opacity:1;}
+  .nav-link:hover::after{width:100%;}
+
+  /* ---------- layout ---------- */
+  .shell{max-width:980px;margin:0 auto;padding:0 clamp(1.25rem,5vw,3.5rem);}
+
+  .dash-hero{position:relative;padding:8rem 0 3rem;}
+  .eyebrow{
+    font-family:var(--font-display);font-weight:600;font-size:.78rem;
+    letter-spacing:.2em;text-transform:uppercase;color:var(--navy);opacity:.7;
+  }
+  .dash-title{
+    margin-top:.6rem;
+    font-family:var(--font-display);font-style:normal;font-weight:600;
+    font-size:clamp(2.1rem,5.5vw,3.2rem);color:var(--navy);line-height:1.05;
+    position:relative;z-index:2;
+  }
+  .dash-sub{
+    margin-top:.7rem;max-width:46ch;font-size:1.02rem;line-height:1.7;color:var(--ink-soft);
+    position:relative;z-index:2;
+  }
+
+  /* ---------- stat cards ---------- */
+  .stats-row{
+    position:relative;z-index:2;
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;
+    padding:1rem 0 2.5rem;
+  }
+  .stat-card{border-radius:20px;padding:1.5rem 1.4rem;}
+  .stat-num{font-family:var(--font-display);font-style:normal;font-weight:600;font-size:2.1rem;color:var(--navy);line-height:1;}
+  .stat-label{
+    margin-top:.55rem;font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);
+  }
+  .stat-bar{width:26px;height:3px;border-radius:2px;margin-bottom:.9rem;background:var(--accent);}
+
+  /* ---------- generic section card ---------- */
+  .section-card{border-radius:24px;padding:clamp(1.8rem,4vw,2.6rem);margin-bottom:2rem;}
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+  .card-title{font-family:var(--font-display);font-style:normal;font-weight:600;font-size:1.5rem;color:var(--navy);}
+  .card-sub{margin-top:.4rem;font-size:.94rem;color:var(--ink-soft);line-height:1.6;}
+
+  /* ---------- chart ---------- */
+  .chart-stat{text-align:right;}
+  .chart-stat-value{display:block;font-family:var(--font-display);font-weight:600;font-size:1.8rem;color:var(--navy);}
+  .chart-stat-delta{font-size:.8rem;color:var(--lavender);font-weight:600;}
+  .chart-stat-label{display:block;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-top:.15rem;}
+
+  .chart-body{position:relative;margin-top:2.2rem;height:200px;}
+  .chart-grid{position:absolute;inset:0;}
+  .grid-line{position:absolute;left:0;right:0;border-top:1px solid rgba(16,23,63,.09);}
+  .grid-line span{
+    position:absolute;left:-2.4rem;top:-.55rem;width:2rem;text-align:right;
+    font-size:.68rem;color:var(--ink-soft);
+  }
+  .chart-bars{
+    position:absolute;inset:0;display:flex;align-items:flex-end;gap:.6rem;
+    padding-left:.2rem;
+  }
+  .bar-col{
+    flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+    position:relative;cursor:pointer;border-radius:8px;
+  }
+  .bar-col:focus-visible{outline-offset:4px;}
+  .bar-value{
+    font-family:var(--font-sans);font-weight:600;font-size:.78rem;color:var(--navy);
+    margin-bottom:.35rem;
+  }
+  .bar-fill{
+    width:min(28px,58%);border-radius:4px 4px 0 0;
+    background:rgba(16,23,63,.14);
+    transition:opacity .2s var(--ease),background .2s var(--ease);
+  }
+  .bar-fill.is-today{background:var(--pink);}
+  .bar-col:hover .bar-fill,.bar-col:focus-visible .bar-fill{opacity:.78;}
+  .bar-day{margin-top:.6rem;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);}
+  .bar-col.is-today-col .bar-day{color:var(--navy);font-weight:600;}
+  .bar-tooltip{
+    position:absolute;bottom:calc(100% + 6px);left:50%;transform:translate(-50%,4px);
+    padding:.4rem .65rem;border-radius:10px;white-space:nowrap;
+    background:var(--navy-deep);color:var(--paper);font-size:.76rem;
+    opacity:0;pointer-events:none;transition:opacity .18s var(--ease),transform .18s var(--ease);
+    z-index:5;
+  }
+  .bar-col:hover .bar-tooltip,.bar-col:focus-visible .bar-tooltip{opacity:1;transform:translate(-50%,0);}
+
+  /* ---------- schedule table ---------- */
+  .filter-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1.6rem;}
+  .segmented{
+    display:inline-flex;border-radius:999px;background:rgba(16,23,63,.06);
+    padding:4px;gap:2px;
+  }
+  .seg-btn{
+    padding:.5rem 1.05rem;border-radius:999px;
+    font-family:var(--font-sans);font-size:.85rem;color:var(--ink-soft);
+    transition:background .25s var(--ease),color .25s var(--ease);
+  }
+  .seg-btn.active{background:var(--navy-deep);color:var(--paper);}
+
+  .table-wrap{margin-top:1.4rem;overflow-x:auto;}
+  .schedule-table{width:100%;min-width:560px;}
+  .schedule-table th{
+    text-align:left;padding:0 .8rem .7rem;
+    font-family:var(--font-display);font-weight:600;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-soft);border-bottom:1px solid rgba(16,23,63,.14);
+  }
+  .schedule-table td{
+    padding:.95rem .8rem;border-bottom:1px solid rgba(16,23,63,.08);
+    font-size:.94rem;color:var(--ink);vertical-align:middle;
+    transition:opacity .35s var(--ease);
+  }
+  .schedule-table tr:last-child td{border-bottom:none;}
+  .schedule-table tr.row-hidden{display:none;}
+  .t-time{white-space:nowrap;color:var(--ink-soft);font-variant-numeric:tabular-nums;width:6.5rem;}
+
+  .task-check{display:flex;align-items:center;gap:.7rem;cursor:pointer;}
+  .task-check input{
+    appearance:none;width:18px;height:18px;flex:none;border-radius:6px;
+    border:1.5px solid rgba(16,23,63,.32);background:transparent;
+    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+    transition:background .2s var(--ease),border-color .2s var(--ease);
+  }
+  .task-check input:checked{background:var(--navy-deep);border-color:var(--navy-deep);}
+  .task-check input:checked::after{
+    content:'';width:5px;height:9px;border:solid var(--paper);
+    border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translate(-1px,-1px);
+  }
+  .task-name{transition:color .25s var(--ease);}
+  tr[data-status="completed"] .task-name{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:rgba(16,23,63,.35);}
+
+  .t-category{white-space:nowrap;color:var(--ink-soft);font-size:.86rem;}
+  .cat-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dot);margin-right:.55rem;vertical-align:middle;}
+
+  .status-badge{
+    display:inline-block;padding:.32rem .75rem;border-radius:999px;
+    font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;font-weight:600;
+    white-space:nowrap;
+  }
+  .status-badge.is-completed{background:rgba(16,23,63,.9);color:var(--paper);}
+  .status-badge.is-pending{background:rgba(16,23,63,.08);color:var(--navy);}
+
+  /* ---------- footer ---------- */
+  .site-footer{position:relative;z-index:2;padding:1rem 1.5rem 2.6rem;}
+  .footer-inner{
+    max-width:1080px;margin:0 auto;padding-top:1.1rem;
+    border-top:1px solid rgba(20,31,99,.14);
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;
+  }
+  .footer-logo{font-family:var(--font-display);font-style:italic;font-size:1.05rem;color:var(--navy);}
+  .footer-tag{
+    font-family:var(--font-display);font-size:.78rem;letter-spacing:.32em;
+    text-transform:uppercase;color:var(--navy);opacity:.7;
+  }
+
+  @media (max-width:760px){
+    .stats-row{grid-template-columns:repeat(2,1fr);}
+    .grid-line span{display:none;}
+  }
+  @media (max-width:480px){
+    .stats-row{grid-template-columns:1fr 1fr;}
+    .stat-num{font-size:1.7rem;}
+    .chart-stat{text-align:left;}
+    .card-head{flex-direction:column;}
+    .footer-inner{flex-direction:column;align-items:flex-start;gap:.8rem;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .blob-shape{animation:none;}
+    .reveal{transition:opacity .3s linear;transform:none;}
+    .reveal.in-view{transform:none;}
+  }
+</style>
+
+<div id="wrapper">
+
+  <nav id="nav">
+    <span class="nav-logo">ScheduNova</span>
+    <div class="nav-right">
+      <a class="nav-link" href="ScheduNova-Login.html">Log Out</a>
+      <button type="button" class="icon-btn" aria-label="Settings">
+        <svg viewBox="0 0 24 24">
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <circle cx="9" cy="6" r="2"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <circle cx="15" cy="12" r="2"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line>
+          <circle cx="7" cy="18" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <header class="dash-hero">
+    <div class="blob-parallax" data-speed="0.12"><div class="blob-shape blob-dash"></div></div>
+    <div class="page-glow" id="glow"></div>
+    <div class="shell">
+      <p class="eyebrow" id="greeting-eyebrow">Good Morning</p>
+      <h1 class="dash-title">Here&rsquo;s your day, planned.</h1>
+      <p class="dash-sub">Nova built this schedule from your wake time, meals and classes &mdash; and keeps adjusting it as your day moves.</p>
+
+      <div class="stats-row">
+        <div class="stat-card glass reveal" style="--accent:var(--lavender);">
+          <div class="stat-bar"></div>
+          <div class="stat-num" id="stat-total">10</div>
+          <div class="stat-label">Tasks Today</div>
+        </div>
+        <div class="stat-card glass reveal reveal-d1" style="--accent:var(--pink);">
+          <div class="stat-bar"></div>
+          <div class="stat-num" id="stat-completed">3</div>
+          <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-card glass reveal reveal-d2" style="--accent:var(--orange);">
+          <div class="stat-bar"></div>
+          <div class="stat-num" id="stat-pending">7</div>
+          <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card glass reveal reveal-d3" style="--accent:var(--yellow);">
+          <div class="stat-bar"></div>
+          <div class="stat-num">75%</div>
+          <div class="stat-label">Weekly Avg</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+
+    <section class="section-card glass reveal">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">This Week&rsquo;s Productivity</h2>
+          <p class="card-sub">How much of each day&rsquo;s plan Nova saw completed.</p>
+        </div>
+        <div class="chart-stat">
+          <span class="chart-stat-value">75% <span class="chart-stat-delta">+6%</span></span>
+          <span class="chart-stat-label">7-day average</span>
+        </div>
+      </div>
+
+      <div class="chart-body">
+        <div class="chart-grid" aria-hidden="true">
+          <div class="grid-line" style="bottom:0%"><span>0</span></div>
+          <div class="grid-line" style="bottom:25%"><span>25</span></div>
+          <div class="grid-line" style="bottom:50%"><span>50</span></div>
+          <div class="grid-line" style="bottom:75%"><span>75</span></div>
+          <div class="grid-line" style="bottom:100%"><span>100</span></div>
+        </div>
+        <div class="chart-bars" id="chart-bars"></div>
+      </div>
+
+      <table class="sr-only" id="chart-table">
+        <caption>This week&rsquo;s productivity by day</caption>
+        <thead><tr><th scope="col">Day</th><th scope="col">Completion</th></tr></thead>
+        <tbody id="chart-table-body"></tbody>
+      </table>
+    </section>
+
+    <section class="section-card glass reveal">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Today&rsquo;s Schedule</h2>
+          <p class="card-sub">Nova auto-built this from your routine. Check tasks off as you go.</p>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="segmented" id="task-filter">
+          <button type="button" class="seg-btn active" data-filter="all">All</button>
+          <button type="button" class="seg-btn" data-filter="pending">Pending</button>
+          <button type="button" class="seg-btn" data-filter="completed">Completed</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="schedule-table" id="schedule-table">
+          <thead>
+            <tr>
+              <th scope="col">Time</th>
+              <th scope="col">Task</th>
+              <th scope="col">Category</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody id="schedule-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-logo">ScheduNova</span>
+      <span class="footer-tag">Plan less. Live more.</span>
+    </div>
+  </footer>
+
+</div>
+<div id="scroll-spacer"></div>
+
+<script>
+(function(){
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- time-based greeting ---- */
+  var hour = new Date().getHours();
+  var greeting = hour < 12 ? 'Good Morning' : (hour < 18 ? 'Good Afternoon' : 'Good Evening');
+  document.getElementById('greeting-eyebrow').textContent = greeting;
+
+  /* ---- ambient cursor glow ---- */
+  var glow = document.getElementById('glow');
+  if(glow && !reduced){
+    window.addEventListener('mousemove', function(e){
+      var mx = (e.clientX / window.innerWidth * 100).toFixed(1) + '%';
+      var my = (e.clientY / window.innerHeight * 100).toFixed(1) + '%';
+      glow.style.setProperty('--mx', mx);
+      glow.style.setProperty('--my', my);
+    });
+  }
+
+  /* ---- schedule data ---- */
+  var CATS = {
+    routine:{label:'Routine', color:'var(--lavender)'},
+    meals:{label:'Meals', color:'var(--yellow)'},
+    school:{label:'School', color:'var(--orange)'},
+    study:{label:'Study', color:'var(--orange)'},
+    personal:{label:'Personal', color:'var(--pink)'}
+  };
+
+  var tasks = [
+    {time:'6:30 AM', name:'Wake Up', cat:'routine', status:'completed'},
+    {time:'7:00 AM', name:'Breakfast', cat:'meals', status:'completed'},
+    {time:'8:30 AM', name:'Class: Design Systems', cat:'school', status:'completed'},
+    {time:'10:30 AM', name:'Study Block: Reading', cat:'study', status:'pending'},
+    {time:'12:30 PM', name:'Lunch', cat:'meals', status:'pending'},
+    {time:'2:00 PM', name:'Class: Statistics', cat:'school', status:'pending'},
+    {time:'4:00 PM', name:'Gym / Walk', cat:'personal', status:'pending'},
+    {time:'7:00 PM', name:'Dinner', cat:'meals', status:'pending'},
+    {time:'8:30 PM', name:'Project Work', cat:'study', status:'pending'},
+    {time:'10:30 PM', name:'Wind Down', cat:'routine', status:'pending'}
+  ];
+
+  var scheduleBody = document.getElementById('schedule-body');
+  var statTotal = document.getElementById('stat-total');
+  var statCompleted = document.getElementById('stat-completed');
+  var statPending = document.getElementById('stat-pending');
+  var currentFilter = 'all';
+
+  function renderSchedule(){
+    scheduleBody.innerHTML = '';
+    tasks.forEach(function(t, i){
+      var cat = CATS[t.cat];
+      var tr = document.createElement('tr');
+      tr.setAttribute('data-status', t.status);
+      if(currentFilter !== 'all' && t.status !== currentFilter){ tr.classList.add('row-hidden'); }
+      tr.innerHTML =
+        '<td class="t-time">' + t.time + '</td>' +
+        '<td>' +
+          '<label class="task-check">' +
+            '<input type="checkbox" data-index="' + i + '"' + (t.status === 'completed' ? ' checked' : '') + '>' +
+            '<span class="task-name"></span>' +
+          '</label>' +
+        '</td>' +
+        '<td class="t-category"><span class="cat-dot" style="--dot:' + cat.color + '"></span>' + cat.label + '</td>' +
+        '<td><span class="status-badge is-' + t.status + '">' + (t.status === 'completed' ? 'Completed' : 'Pending') + '</span></td>';
+      tr.querySelector('.task-name').textContent = t.name;
+      scheduleBody.appendChild(tr);
+    });
+    updateStats();
+  }
+
+  function updateStats(){
+    var completed = tasks.filter(function(t){ return t.status === 'completed'; }).length;
+    statTotal.textContent = tasks.length;
+    statCompleted.textContent = completed;
+    statPending.textContent = tasks.length - completed;
+  }
+
+  scheduleBody.addEventListener('change', function(e){
+    if(e.target.matches('input[type="checkbox"]')){
+      var idx = parseInt(e.target.getAttribute('data-index'), 10);
+      tasks[idx].status = e.target.checked ? 'completed' : 'pending';
+      renderSchedule();
+    }
+  });
+
+  document.getElementById('task-filter').addEventListener('click', function(e){
+    var btn = e.target.closest('.seg-btn');
+    if(!btn) return;
+    this.querySelectorAll('.seg-btn').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    currentFilter = btn.getAttribute('data-filter');
+    renderSchedule();
+  });
+
+  renderSchedule();
+
+  /* ---- productivity chart ---- */
+  var week = [
+    {day:'Mon', value:74},
+    {day:'Tue', value:88},
+    {day:'Wed', value:65},
+    {day:'Thu', value:92, today:true},
+    {day:'Fri', value:70},
+    {day:'Sat', value:55},
+    {day:'Sun', value:80}
+  ];
+  var chartBars = document.getElementById('chart-bars');
+  var chartTableBody = document.getElementById('chart-table-body');
+
+  week.forEach(function(d){
+    var col = document.createElement('div');
+    col.className = 'bar-col' + (d.today ? ' is-today-col' : '');
+    col.tabIndex = 0;
+    col.innerHTML =
+      '<div class="bar-tooltip">' + d.day + ' — ' + d.value + '%</div>' +
+      (d.today ? '<span class="bar-value">' + d.value + '%</span>' : '') +
+      '<div class="bar-fill' + (d.today ? ' is-today' : '') + '" style="height:' + d.value + '%"></div>' +
+      '<span class="bar-day">' + d.day.charAt(0) + '</span>';
+    chartBars.appendChild(col);
+
+    var row = document.createElement('tr');
+    row.innerHTML = '<td>' + d.day + '</td><td>' + d.value + '%</td>';
+    chartTableBody.appendChild(row);
+  });
+
+  /* ---- smooth lerp scroll + parallax + reveal ---- */
+  var wrapper = document.getElementById('wrapper');
+  var spacer = document.getElementById('scroll-spacer');
+  var blobs = Array.prototype.slice.call(document.querySelectorAll('.blob-parallax'));
+  var current = window.scrollY || 0;
+  var target = current;
+
+  function setSpacerHeight(){ spacer.style.height = wrapper.scrollHeight + 'px'; }
+  setSpacerHeight();
+  if('ResizeObserver' in window){
+    new ResizeObserver(setSpacerHeight).observe(wrapper);
+  } else {
+    window.addEventListener('load', setSpacerHeight);
+    window.addEventListener('resize', setSpacerHeight);
+  }
+
+  function frame(){
+    target = window.scrollY || window.pageYOffset || 0;
+    current += (target - current) * (reduced ? 1 : 0.09);
+    if(Math.abs(target - current) < 0.05) current = target;
+    wrapper.style.transform = reduced ? 'none' : 'translateY(' + (-current).toFixed(2) + 'px)';
+    blobs.forEach(function(b){
+      var speed = parseFloat(b.getAttribute('data-speed')) || 0.1;
+      b.style.transform = 'translateY(' + (current * speed).toFixed(2) + 'px)';
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  var revealEls = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){ entry.target.classList.add('in-view'); }
+      });
+    }, {threshold:0.15, rootMargin:'0px 0px -8% 0px'});
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in-view'); });
+  }
+})();
+</script>

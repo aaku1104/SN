@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScheduNova &mdash; Talk to Nova</title>
+<style>
+  :root{
+    --paper:#FDFBF7;
+    --paper-2:#F6F0E8;
+    --navy:#10173F;
+    --navy-deep:#050914;
+    --ink:#2B2A33;
+    --ink-soft:#68666F;
+
+    --pink:#C41E5C;      --pink-soft:#EBC2D2;
+    --lavender:#4F3F82;  --lavender-soft:#D2CBE6;
+    --orange:#C2530F;    --orange-soft:#E9C7AA;
+    --yellow:#B8860B;    --yellow-soft:#E6D6A8;
+
+    --glass-bg: rgba(255,255,255,.42);
+    --glass-bg-strong: rgba(255,255,255,.72);
+    --glass-border: rgba(255,255,255,.75);
+    --glass-shadow: 0 20px 60px -20px rgba(20,31,99,.25), 0 2px 8px rgba(20,31,99,.06);
+
+    --font-display:'Bodoni MT','Didot','Big Caslon','Playfair Display',Georgia,'Times New Roman',serif;
+    --font-sans:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+
+  *{box-sizing:border-box;}
+  html{background:var(--paper);}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-sans);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--lavender-soft);color:var(--navy-deep);}
+  a{color:inherit;text-decoration:none;}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+  h1,p{margin:0;}
+  :focus-visible{outline:2px solid var(--navy);outline-offset:3px;border-radius:4px;}
+
+  .glass{
+    background:var(--glass-bg);
+    backdrop-filter:blur(30px) saturate(170%);
+    -webkit-backdrop-filter:blur(30px) saturate(170%);
+    border:1px solid var(--glass-border);
+    box-shadow:var(--glass-shadow);
+  }
+
+  /* ---------- ambient background ---------- */
+  .blob-field{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .blob-shape{
+    position:absolute;
+    filter:blur(50px);
+    opacity:.28;
+    border-radius:44% 56% 62% 38% / 48% 42% 58% 52%;
+    animation:float 22s ease-in-out infinite alternate;
+  }
+  @keyframes float{
+    0%{transform:translate(0,0) rotate(0deg) scale(1);}
+    50%{transform:translate(2%,-3%) rotate(6deg) scale(1.04);}
+    100%{transform:translate(-3%,2%) rotate(-4deg) scale(.98);}
+  }
+  .blob-a{
+    width:min(60vw,640px);height:min(60vw,640px);
+    top:-20%;left:-14%;
+    background:
+      radial-gradient(circle at 35% 30%, var(--pink) 0%, transparent 58%),
+      radial-gradient(circle at 60% 55%, var(--lavender) 0%, transparent 60%);
+  }
+  .blob-b{
+    width:min(56vw,600px);height:min(56vw,600px);
+    bottom:-22%;right:-14%;
+    background:
+      radial-gradient(circle at 45% 45%, var(--yellow) 0%, transparent 58%),
+      radial-gradient(circle at 60% 60%, var(--orange) 0%, transparent 60%);
+  }
+  .page-glow{
+    position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(560px circle at var(--mx,50%) var(--my,42%), rgba(255,255,255,.55), transparent 62%);
+    mix-blend-mode:soft-light;
+  }
+
+  /* ---------- layout ---------- */
+  .page{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;}
+  #nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1.6rem clamp(1.25rem,5vw,3.5rem) 0;
+  }
+  .brand{
+    font-family:var(--font-display);font-style:italic;white-space:nowrap;
+    font-size:clamp(1.05rem,4vw,1.35rem);color:var(--navy);letter-spacing:.01em;
+  }
+  .back-link{
+    font-family:var(--font-display);font-size:.78rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--navy);opacity:.7;
+    position:relative;padding-bottom:.15rem;
+    transition:opacity .3s var(--ease);
+  }
+  .back-link::after{
+    content:'';position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--navy);
+    transition:width .35s var(--ease);
+  }
+  .back-link:hover{opacity:1;}
+  .back-link:hover::after{width:100%;}
+
+  /* ---------- nova stage ---------- */
+  .nova-stage{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:3rem 1.5rem 4rem;text-align:center;
+  }
+
+  .orb-wrap{position:relative;display:flex;align-items:center;justify-content:center;}
+  .orb-halo{
+    position:absolute;
+    width:min(84vw,440px);height:min(84vw,440px);
+    pointer-events:none;
+  }
+  .orb-fringe{
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    filter:blur(58px);
+    transition:animation-duration .5s var(--ease);
+  }
+  .orb-fringe.fr-a{
+    background:radial-gradient(circle at 22% 48%, var(--lavender-soft) 0%, transparent 55%);
+    animation:fringe-pulse-a 7s ease-in-out infinite;
+  }
+  .orb-fringe.fr-b{
+    background:radial-gradient(circle at 78% 55%, var(--orange-soft) 0%, transparent 55%);
+    animation:fringe-pulse-b 7s ease-in-out infinite;
+  }
+  .orb{
+    position:relative;
+    width:min(48vw,260px);height:min(48vw,260px);
+    border-radius:50%;
+    animation:breathe 7s ease-in-out infinite;
+    transition:animation-duration .4s var(--ease);
+    filter:drop-shadow(0 24px 50px rgba(20,31,99,.2));
+  }
+  .orb-glass{
+    position:absolute;
+    inset:23%;
+    border-radius:50%;
+    background:rgba(255,255,255,.34);
+    backdrop-filter:blur(16px) saturate(140%);
+    -webkit-backdrop-filter:blur(16px) saturate(140%);
+    box-shadow:
+      inset 0 1px 1px rgba(255,255,255,.7),
+      inset 0 -10px 22px rgba(16,23,63,.05);
+  }
+  .orb-ring{
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    background:conic-gradient(from 0deg,
+      rgba(255,255,255,.95) 0deg,
+      rgba(255,255,255,.88) 60deg,
+      var(--orange-soft) 130deg,
+      rgba(255,255,255,.9) 195deg,
+      var(--lavender-soft) 280deg,
+      rgba(255,255,255,.95) 340deg,
+      rgba(255,255,255,.95) 360deg);
+    -webkit-mask-image:radial-gradient(circle closest-side, transparent 0 50%, #000 64% 82%, transparent 96%);
+    mask-image:radial-gradient(circle closest-side, transparent 0 50%, #000 64% 82%, transparent 96%);
+    filter:blur(2px);
+    animation:ring-spin 30s linear infinite;
+    transition:animation-duration .5s var(--ease);
+  }
+  .orb-grain{
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    opacity:.07;
+    mix-blend-mode:overlay;
+    pointer-events:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+  @keyframes breathe{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.035);}
+  }
+  @keyframes fringe-pulse-a{
+    0%,100%{transform:scale(.74);opacity:.16;}
+    50%{transform:scale(1.34);opacity:.8;}
+  }
+  @keyframes fringe-pulse-b{
+    0%,100%{transform:scale(1.3);opacity:.76;}
+    50%{transform:scale(.72);opacity:.14;}
+  }
+  @keyframes ring-spin{
+    0%{transform:rotate(0deg);}
+    100%{transform:rotate(360deg);}
+  }
+  .orb-wrap.is-listening .orb{animation-duration:2.6s;}
+  .orb-wrap.is-listening .orb-fringe.fr-a{animation-duration:2.8s;}
+  .orb-wrap.is-listening .orb-fringe.fr-b{animation-duration:2.8s;}
+  .orb-wrap.is-listening .orb-ring{animation-duration:8s;}
+  .orb-wrap.is-thinking .orb{animation-duration:1.4s;}
+  .orb-wrap.is-thinking .orb-fringe.fr-a{animation-duration:1.5s;}
+  .orb-wrap.is-thinking .orb-fringe.fr-b{animation-duration:1.5s;}
+  .orb-wrap.is-thinking .orb-ring{animation-duration:4s;}
+
+  .nova-state{
+    margin-top:2.4rem;
+    font-family:var(--font-display);font-style:italic;
+    font-size:clamp(1.15rem,3vw,1.45rem);color:var(--navy);
+    min-height:2.2em;
+  }
+
+  .mic-wrap{margin-top:1.6rem;position:relative;display:flex;flex-direction:column;align-items:center;}
+  .mic-btn{
+    position:relative;width:72px;height:72px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--navy-deep);color:var(--paper);
+    box-shadow:0 14px 34px -12px rgba(10,17,64,.5);
+    transition:background .3s var(--ease),transform .3s var(--ease);
+  }
+  .mic-btn:hover{transform:translateY(-2px);}
+  .mic-btn.is-listening{background:var(--pink);}
+  .mic-btn svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .mic-ring{
+    position:absolute;inset:-9px;border-radius:50%;
+    border:2px solid var(--pink);opacity:0;
+  }
+  .mic-btn.is-listening .mic-ring{animation:mic-pulse 1.5s ease-out infinite;}
+  .mic-ring.r2{animation-delay:.5s;}
+  @keyframes mic-pulse{
+    0%{transform:scale(1);opacity:.55;}
+    100%{transform:scale(1.7);opacity:0;}
+  }
+  .mic-label{
+    margin-top:1rem;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);
+  }
+
+  .transcript-panel{
+    margin-top:2.2rem;width:100%;max-width:480px;
+    border-radius:22px;padding:1.6rem 1.8rem;
+    opacity:0;transform:translateY(16px);
+    transition:opacity .5s var(--ease),transform .5s var(--ease);
+    text-align:left;
+  }
+  .transcript-panel.show{opacity:1;transform:translateY(0);}
+  .transcript-panel[hidden]{display:none;}
+  .transcript-you{font-size:.92rem;color:var(--ink-soft);}
+  .transcript-you strong{color:var(--navy);font-weight:600;}
+  .transcript-nova{
+    margin-top:.9rem;display:flex;gap:.6rem;align-items:flex-start;
+    font-family:var(--font-display);font-style:italic;font-size:1.12rem;color:var(--navy);line-height:1.55;
+  }
+  .transcript-nova .dot{
+    flex:none;width:8px;height:8px;border-radius:50%;background:var(--pink);margin-top:.55em;
+  }
+
+  .fallback-link{
+    margin-top:1.4rem;font-size:.85rem;color:var(--ink-soft);
+    text-decoration:underline;text-underline-offset:3px;
+  }
+  .fallback-link:hover{color:var(--navy);}
+  .fallback-form{
+    margin-top:1.2rem;width:100%;max-width:420px;
+    display:flex;gap:.6rem;align-items:center;
+  }
+  .fallback-form[hidden]{display:none;}
+  .fallback-input{
+    flex:1;padding:.75rem 1rem;border-radius:999px;
+    border:1.5px solid rgba(16,23,63,.22);background:transparent;
+    font-family:var(--font-sans);font-size:.95rem;color:var(--ink);outline:none;
+    transition:border-color .3s var(--ease);
+  }
+  .fallback-input:focus{border-color:var(--navy);}
+  .fallback-send{
+    padding:.75rem 1.3rem;border-radius:999px;
+    background:var(--navy-deep);color:var(--paper);
+    font-family:var(--font-display);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;
+    transition:background .3s var(--ease);
+  }
+  .fallback-send:hover{background:var(--navy);}
+
+  /* ---------- footer ---------- */
+  .site-footer{position:relative;z-index:2;padding:1rem 1.5rem 2.2rem;}
+  .footer-inner{
+    max-width:1080px;margin:0 auto;padding-top:1.1rem;
+    border-top:1px solid rgba(20,31,99,.14);
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;
+  }
+  .footer-logo{font-family:var(--font-display);font-style:italic;font-size:1.05rem;color:var(--navy);}
+  .footer-tag{
+    font-family:var(--font-display);font-size:.78rem;letter-spacing:.32em;
+    text-transform:uppercase;color:var(--navy);opacity:.7;
+  }
+
+  @media (max-width:480px){
+    .footer-inner{flex-direction:column;align-items:flex-start;gap:.8rem;}
+    .fallback-form{flex-direction:column;align-items:stretch;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .blob-shape{animation:none;}
+    .orb{animation:none;}
+    .orb-halo{animation:none;}
+    .mic-btn.is-listening .mic-ring{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="blob-field" aria-hidden="true">
+  <div class="blob-shape blob-a"></div>
+  <div class="blob-shape blob-b"></div>
+</div>
+<div class="page-glow" id="glow"></div>
+
+<div class="page">
+  <nav id="nav">
+    <a class="brand" href="#">ScheduNova</a>
+    <a class="back-link" href="ScheduNova-Dashboard.html">Back to Dashboard</a>
+  </nav>
+
+  <main class="nova-stage">
+    <div class="orb-wrap" id="orb-wrap">
+      <div class="orb-halo">
+        <span class="orb-fringe fr-a"></span>
+        <span class="orb-fringe fr-b"></span>
+      </div>
+      <div class="orb">
+        <div class="orb-glass"></div>
+        <div class="orb-ring"></div>
+        <div class="orb-grain"></div>
+      </div>
+    </div>
+
+    <p class="nova-state" id="nova-state">Tap to speak with Nova</p>
+
+    <div class="mic-wrap">
+      <button type="button" class="mic-btn" id="mic-btn" aria-label="Tap to speak with Nova" aria-pressed="false">
+        <span class="mic-ring" aria-hidden="true"></span>
+        <span class="mic-ring r2" aria-hidden="true"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+          <path d="M5 11a7 7 0 0 0 14 0"></path>
+          <path d="M12 18v3.2"></path>
+          <path d="M8.4 21.2h7.2"></path>
+        </svg>
+      </button>
+      <span class="mic-label" id="mic-label">Tap to speak</span>
+    </div>
+
+    <p class="fallback-link" id="fallback-link" hidden>Or type your request instead</p>
+    <form class="fallback-form" id="fallback-form" hidden>
+      <input type="text" class="fallback-input" id="fallback-input" placeholder="e.g. Move tomorrow&rsquo;s meeting to 5 PM" autocomplete="off">
+      <button type="submit" class="fallback-send">Send</button>
+    </form>
+
+    <div class="transcript-panel glass" id="transcript-panel" hidden>
+      <p class="transcript-you">You said: &ldquo;<strong id="transcript-you-text"></strong>&rdquo;</p>
+      <p class="transcript-nova"><span class="dot" aria-hidden="true"></span><span id="transcript-nova-text"></span></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-logo">ScheduNova</span>
+      <span class="footer-tag">Plan less. Live more.</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- ambient cursor glow ---- */
+  var glow = document.getElementById('glow');
+  if(glow && !reduced){
+    window.addEventListener('mousemove', function(e){
+      var mx = (e.clientX / window.innerWidth * 100).toFixed(1) + '%';
+      var my = (e.clientY / window.innerHeight * 100).toFixed(1) + '%';
+      glow.style.setProperty('--mx', mx);
+      glow.style.setProperty('--my', my);
+    });
+  }
+
+  var orbWrap = document.getElementById('orb-wrap');
+  var micBtn = document.getElementById('mic-btn');
+  var micLabel = document.getElementById('mic-label');
+  var novaState = document.getElementById('nova-state');
+  var transcriptPanel = document.getElementById('transcript-panel');
+  var transcriptYouText = document.getElementById('transcript-you-text');
+  var transcriptNovaText = document.getElementById('transcript-nova-text');
+  var fallbackLink = document.getElementById('fallback-link');
+  var fallbackForm = document.getElementById('fallback-form');
+  var fallbackInput = document.getElementById('fallback-input');
+
+  function setStage(stage){
+    orbWrap.classList.remove('is-listening', 'is-thinking');
+    if(stage === 'listening'){ orbWrap.classList.add('is-listening'); }
+    if(stage === 'thinking'){ orbWrap.classList.add('is-thinking'); }
+  }
+
+  function replyFor(text){
+    var t = text.toLowerCase();
+    if(t.indexOf('reschedule') > -1 || t.indexOf('move') > -1){
+      return 'Done — I&rsquo;ve moved it and adjusted the rest of your day around it.';
+    }
+    if(t.indexOf('cancel') > -1 || t.indexOf('skip') > -1 || t.indexOf('remove') > -1){
+      return 'Cancelled — I&rsquo;ve freed up that time and rebalanced your schedule.';
+    }
+    if(t.indexOf('meeting') > -1 || t.indexOf('class') > -1 || t.indexOf('call') > -1){
+      return 'Noted — I&rsquo;ll block that time and remind you ten minutes before.';
+    }
+    if(t.indexOf('wake') > -1 || t.indexOf('morning') > -1 || t.indexOf('sleep') > -1){
+      return 'Got it — I&rsquo;ll factor that into how I plan your mornings from now on.';
+    }
+    if(t.indexOf('add') > -1 || t.indexOf('remind') > -1 || t.indexOf('event') > -1){
+      return 'Added to your schedule — I&rsquo;ll remind you as it gets closer.';
+    }
+    return 'Got it. I&rsquo;ve updated your schedule to reflect that.';
+  }
+
+  function showResponse(heardText){
+    if(!heardText || !heardText.trim()){
+      novaState.textContent = 'Tap to speak with Nova';
+      return;
+    }
+    transcriptYouText.textContent = heardText;
+    transcriptNovaText.innerHTML = replyFor(heardText);
+    transcriptPanel.hidden = false;
+    requestAnimationFrame(function(){ transcriptPanel.classList.add('show'); });
+    novaState.textContent = 'Here’s what I did';
+  }
+
+  function thinkThenRespond(heardText){
+    setStage('thinking');
+    novaState.textContent = 'Nova is thinking…';
+    micLabel.textContent = 'Tap to speak';
+    setTimeout(function(){
+      setStage('idle');
+      showResponse(heardText);
+    }, 700);
+  }
+
+  /* ---- Web Speech API (progressive enhancement) ---- */
+  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var recognition = null;
+  var listening = false;
+  var finalTranscript = '';
+
+  if(SpeechRecognition){
+    recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+
+    recognition.onresult = function(e){
+      var interim = '';
+      finalTranscript = '';
+      for(var i = 0; i < e.results.length; i++){
+        if(e.results[i].isFinal){ finalTranscript += e.results[i][0].transcript; }
+        else { interim += e.results[i][0].transcript; }
+      }
+      var shown = (finalTranscript + ' ' + interim).trim();
+      novaState.textContent = shown ? '“' + shown + '”' : 'Listening…';
+    };
+    recognition.onend = function(){
+      listening = false;
+      micBtn.classList.remove('is-listening');
+      micBtn.setAttribute('aria-pressed', 'false');
+      if(finalTranscript.trim()){
+        thinkThenRespond(finalTranscript.trim());
+      } else {
+        setStage('idle');
+        novaState.textContent = 'Tap to speak with Nova';
+        micLabel.textContent = 'Tap to speak';
+      }
+    };
+    recognition.onerror = function(){
+      listening = false;
+      micBtn.classList.remove('is-listening');
+      micBtn.setAttribute('aria-pressed', 'false');
+      setStage('idle');
+      novaState.textContent = 'I didn’t catch that — try again?';
+      micLabel.textContent = 'Tap to speak';
+    };
+
+    micBtn.addEventListener('click', function(){
+      if(listening){
+        recognition.stop();
+        return;
+      }
+      transcriptPanel.classList.remove('show');
+      transcriptPanel.hidden = true;
+      finalTranscript = '';
+      listening = true;
+      micBtn.classList.add('is-listening');
+      micBtn.setAttribute('aria-pressed', 'true');
+      setStage('listening');
+      novaState.textContent = 'Listening…';
+      micLabel.textContent = 'Tap to stop';
+      try { recognition.start(); }
+      catch(err){
+        listening = false;
+        micBtn.classList.remove('is-listening');
+        setStage('idle');
+        novaState.textContent = 'Tap to speak with Nova';
+      }
+    });
+  } else {
+    /* ---- fallback: typed input for browsers without speech recognition ---- */
+    micBtn.setAttribute('aria-disabled', 'true');
+    micLabel.textContent = 'Voice isn’t supported in this browser';
+    fallbackLink.hidden = false;
+    fallbackForm.hidden = false;
+    micBtn.addEventListener('click', function(){
+      fallbackInput.focus();
+    });
+  }
+
+  fallbackLink.addEventListener('click', function(){
+    fallbackForm.hidden = false;
+    fallbackInput.focus();
+  });
+
+  fallbackForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var val = fallbackInput.value.trim();
+    if(!val) return;
+    fallbackInput.value = '';
+    transcriptPanel.classList.remove('show');
+    transcriptPanel.hidden = true;
+    thinkThenRespond(val);
+  });
+})();
+</script>
+</body>
+</html>

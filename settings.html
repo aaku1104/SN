@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScheduNova &mdash; Settings</title>
+<style>
+  :root{
+    --paper:#FDFBF7;
+    --paper-2:#F6F0E8;
+    --navy:#10173F;
+    --navy-deep:#050914;
+    --ink:#2B2A33;
+    --ink-soft:#68666F;
+
+    --pink:#C41E5C;      --pink-soft:#EBC2D2;
+    --lavender:#4F3F82;  --lavender-soft:#D2CBE6;
+    --orange:#C2530F;    --orange-soft:#E9C7AA;
+    --yellow:#B8860B;    --yellow-soft:#E6D6A8;
+
+    --glass-bg: rgba(255,255,255,.42);
+    --glass-bg-strong: rgba(255,255,255,.72);
+    --glass-border: rgba(255,255,255,.75);
+    --glass-shadow: 0 20px 60px -20px rgba(20,31,99,.25), 0 2px 8px rgba(20,31,99,.06);
+
+    --font-display:'Bodoni MT','Didot','Big Caslon','Playfair Display',Georgia,'Times New Roman',serif;
+    --font-sans:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+
+  *{box-sizing:border-box;}
+  html{background:var(--paper);}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-sans);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--lavender-soft);color:var(--navy-deep);}
+  a{color:inherit;text-decoration:none;}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+  h1,h2,p{margin:0;}
+  :focus-visible{outline:2px solid var(--navy);outline-offset:3px;border-radius:4px;}
+
+  .glass{
+    background:var(--glass-bg);
+    backdrop-filter:blur(30px) saturate(170%);
+    -webkit-backdrop-filter:blur(30px) saturate(170%);
+    border:1px solid var(--glass-border);
+    box-shadow:var(--glass-shadow);
+  }
+
+  /* ---------- ambient background ---------- */
+  .blob-field{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .blob-shape{
+    position:absolute;
+    filter:blur(50px);
+    opacity:.22;
+    border-radius:44% 56% 62% 38% / 48% 42% 58% 52%;
+    animation:float 22s ease-in-out infinite alternate;
+  }
+  @keyframes float{
+    0%{transform:translate(0,0) rotate(0deg) scale(1);}
+    50%{transform:translate(2%,-3%) rotate(6deg) scale(1.04);}
+    100%{transform:translate(-3%,2%) rotate(-4deg) scale(.98);}
+  }
+  .blob-a{
+    width:min(52vw,560px);height:min(52vw,560px);
+    top:-18%;left:-12%;
+    background:
+      radial-gradient(circle at 35% 30%, var(--pink) 0%, transparent 58%),
+      radial-gradient(circle at 60% 55%, var(--lavender) 0%, transparent 60%);
+  }
+  .blob-b{
+    width:min(48vw,520px);height:min(48vw,520px);
+    bottom:-20%;right:-12%;
+    background:
+      radial-gradient(circle at 45% 45%, var(--yellow) 0%, transparent 58%),
+      radial-gradient(circle at 60% 60%, var(--orange) 0%, transparent 60%);
+  }
+
+  /* ---------- layout ---------- */
+  .page{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;}
+  #nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1.6rem clamp(1.25rem,5vw,3.5rem) 0;
+  }
+  .brand{
+    font-family:var(--font-display);font-style:italic;white-space:nowrap;
+    font-size:clamp(1.05rem,4vw,1.35rem);color:var(--navy);letter-spacing:.01em;
+  }
+  .back-link{
+    font-family:var(--font-display);font-size:.78rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--navy);opacity:.7;
+    position:relative;padding-bottom:.15rem;
+    transition:opacity .3s var(--ease);
+  }
+  .back-link::after{
+    content:'';position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--navy);
+    transition:width .35s var(--ease);
+  }
+  .back-link:hover{opacity:1;}
+  .back-link:hover::after{width:100%;}
+
+  .settings-main{
+    flex:1;padding:2.6rem clamp(1.25rem,5vw,3.5rem) 4rem;
+  }
+  .settings-header{max-width:640px;margin:0 auto 2.4rem;}
+  .settings-title{
+    font-family:var(--font-display);font-weight:700;font-style:normal;
+    font-size:clamp(1.8rem,4.4vw,2.4rem);color:var(--navy);letter-spacing:-.01em;
+  }
+  .settings-sub{margin-top:.5rem;font-size:.98rem;color:var(--ink-soft);}
+
+  .settings-col{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:1.4rem;}
+  .settings-card{border-radius:24px;padding:1.8rem clamp(1.4rem,4vw,2.2rem);}
+  .card-title{
+    font-family:var(--font-display);font-weight:700;font-style:normal;
+    font-size:1.05rem;letter-spacing:.03em;text-transform:uppercase;color:var(--navy);
+  }
+  .card-title.danger{color:var(--pink);}
+
+  .field-row{
+    display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    padding:.95rem 0;border-bottom:1px solid rgba(16,23,63,.1);
+  }
+  .field-row:last-child{border-bottom:none;padding-bottom:0;}
+  .field-row:first-of-type{padding-top:1.2rem;}
+  .field-label{font-size:.95rem;color:var(--ink);}
+  .field-hint{margin-top:.15rem;font-size:.8rem;color:var(--ink-soft);}
+  .field-value{
+    font-size:.92rem;color:var(--ink-soft);
+    padding:.5rem .9rem;border-radius:10px;background:rgba(16,23,63,.05);
+  }
+
+  /* toggle switch */
+  .switch{position:relative;display:inline-block;width:44px;height:26px;flex:none;}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;}
+  .switch-track{
+    position:absolute;inset:0;border-radius:999px;
+    background:rgba(16,23,63,.18);
+    transition:background .3s var(--ease);
+  }
+  .switch-track::before{
+    content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+    background:#fff;box-shadow:0 2px 6px rgba(16,23,63,.28);
+    transition:transform .3s var(--ease);
+  }
+  .switch input:checked ~ .switch-track{background:var(--navy);}
+  .switch input:checked ~ .switch-track::before{transform:translateX(18px);}
+  .switch input:focus-visible ~ .switch-track{outline:2px solid var(--navy);outline-offset:3px;}
+
+  .btn-primary{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:.85rem 1.6rem;border-radius:999px;
+    background:var(--navy-deep);color:var(--paper);
+    font-family:var(--font-display);font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;
+    transition:background .3s var(--ease),transform .3s var(--ease);
+  }
+  .btn-primary:hover{background:var(--navy);transform:translateY(-1px);}
+
+  .btn-outline{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:.8rem 1.5rem;border-radius:999px;
+    border:1.5px solid rgba(16,23,63,.25);color:var(--navy);
+    font-family:var(--font-display);font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;
+    transition:border-color .3s var(--ease),background .3s var(--ease);
+  }
+  .btn-outline:hover{border-color:var(--navy);background:rgba(16,23,63,.05);}
+
+  .btn-danger-text{
+    font-family:var(--font-display);font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--pink);text-decoration:underline;text-underline-offset:3px;
+  }
+  .btn-danger-text:hover{opacity:.8;}
+
+  .session-actions{display:flex;flex-wrap:wrap;gap:.9rem;padding-top:1.2rem;}
+  .danger-row{
+    display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    padding-top:1.2rem;
+  }
+
+  .status-note{
+    margin-top:1.6rem;text-align:center;font-size:.82rem;color:var(--ink-soft);
+    min-height:1.4em;
+  }
+
+  /* ---------- footer ---------- */
+  .site-footer{position:relative;z-index:2;padding:1rem 1.5rem 2.2rem;}
+  .footer-inner{
+    max-width:1080px;margin:0 auto;padding-top:1.1rem;
+    border-top:1px solid rgba(20,31,99,.14);
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;
+  }
+  .footer-logo{font-family:var(--font-display);font-style:italic;font-size:1.05rem;color:var(--navy);}
+  .footer-tag{
+    font-family:var(--font-display);font-size:.78rem;letter-spacing:.32em;
+    text-transform:uppercase;color:var(--navy);opacity:.7;
+  }
+
+  @media (max-width:480px){
+    .footer-inner{flex-direction:column;align-items:flex-start;gap:.8rem;}
+    .field-row{flex-direction:column;align-items:flex-start;gap:.5rem;}
+    .danger-row{flex-direction:column;align-items:flex-start;gap:.8rem;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .blob-shape{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="blob-field" aria-hidden="true">
+  <div class="blob-shape blob-a"></div>
+  <div class="blob-shape blob-b"></div>
+</div>
+
+<div class="page">
+  <nav id="nav">
+    <a class="brand" href="#">ScheduNova</a>
+    <a class="back-link" href="ScheduNova-Dashboard.html">Back to Dashboard</a>
+  </nav>
+
+  <main class="settings-main">
+    <div class="settings-header">
+      <h1 class="settings-title">Settings</h1>
+      <p class="settings-sub">Manage your account, preferences, and sessions.</p>
+    </div>
+
+    <div class="settings-col">
+      <section class="settings-card glass">
+        <h2 class="card-title">Account</h2>
+        <div class="field-row">
+          <div>
+            <div class="field-label">User ID</div>
+            <div class="field-hint">Used to sign in to ScheduNova</div>
+          </div>
+          <span class="field-value" id="settings-userid">alex.morgan</span>
+        </div>
+        <div class="field-row">
+          <div>
+            <div class="field-label">Email</div>
+            <div class="field-hint">Used for reminders and account recovery</div>
+          </div>
+          <span class="field-value" id="settings-email">alex.morgan@email.com</span>
+        </div>
+      </section>
+
+      <section class="settings-card glass">
+        <h2 class="card-title">Preferences</h2>
+        <div class="field-row">
+          <div>
+            <div class="field-label">Email notifications</div>
+            <div class="field-hint">Daily schedule summary each morning</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" checked>
+            <span class="switch-track"></span>
+          </label>
+        </div>
+        <div class="field-row">
+          <div>
+            <div class="field-label">Push reminders</div>
+            <div class="field-hint">Alerts ten minutes before each task</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" checked>
+            <span class="switch-track"></span>
+          </label>
+        </div>
+        <div class="field-row">
+          <div>
+            <div class="field-label">Voice responses from Nova</div>
+            <div class="field-hint">Nova replies out loud, not just on screen</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox">
+            <span class="switch-track"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="settings-card glass">
+        <h2 class="card-title">Session</h2>
+        <p class="field-hint" style="margin-top:.3rem;">Signed in on this device since today.</p>
+        <div class="session-actions">
+          <a class="btn-primary" href="ScheduNova-Login.html" id="logout-btn">Log Out</a>
+          <button type="button" class="btn-outline" id="logout-all-btn">Sign Out of All Devices</button>
+        </div>
+      </section>
+
+      <section class="settings-card glass">
+        <h2 class="card-title danger">Danger Zone</h2>
+        <div class="danger-row">
+          <div>
+            <div class="field-label">Delete account</div>
+            <div class="field-hint">Permanently removes your schedule, preferences, and account data.</div>
+          </div>
+          <button type="button" class="btn-danger-text" id="delete-account-btn">Delete Account</button>
+        </div>
+      </section>
+
+      <p class="status-note" id="status-note"></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-logo">ScheduNova</span>
+      <span class="footer-tag">Plan less. Live more.</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var statusNote = document.getElementById('status-note');
+  var logoutAllBtn = document.getElementById('logout-all-btn');
+  var deleteBtn = document.getElementById('delete-account-btn');
+
+  logoutAllBtn.addEventListener('click', function(){
+    var ok = window.confirm('Sign out of ScheduNova on all devices?');
+    if(ok){
+      window.location.href = 'ScheduNova-Login.html';
+    }
+  });
+
+  deleteBtn.addEventListener('click', function(){
+    var ok = window.confirm('This permanently deletes your ScheduNova account and schedule. This cannot be undone. Continue?');
+    if(ok){
+      statusNote.textContent = 'Account deletion is not available in this preview.';
+    }
+  });
+})();
+</script>
+</body>
+</html>

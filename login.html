@@ -1,0 +1,355 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScheduNova &mdash; Login</title>
+<style>
+  :root{
+    --paper:#FDFBF7;
+    --paper-2:#F6F0E8;
+    --navy:#10173F;
+    --navy-deep:#050914;
+    --ink:#2B2A33;
+    --ink-soft:#68666F;
+
+    --pink:#C41E5C;      --pink-soft:#EBC2D2;
+    --lavender:#4F3F82;  --lavender-soft:#D2CBE6;
+    --orange:#C2530F;    --orange-soft:#E9C7AA;
+    --yellow:#B8860B;    --yellow-soft:#E6D6A8;
+
+    --glass-bg: rgba(255,255,255,.42);
+    --glass-bg-strong: rgba(255,255,255,.72);
+    --glass-border: rgba(255,255,255,.75);
+    --glass-shadow: 0 20px 60px -20px rgba(20,31,99,.25), 0 2px 8px rgba(20,31,99,.06);
+
+    --font-display:'Bodoni MT','Didot','Big Caslon','Playfair Display',Georgia,'Times New Roman',serif;
+    --font-sans:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+
+  *{box-sizing:border-box;}
+  html{background:var(--paper);}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-sans);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--lavender-soft);color:var(--navy-deep);}
+  a{color:inherit;text-decoration:none;}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+  h1,p{margin:0;}
+  :focus-visible{outline:2px solid var(--navy);outline-offset:3px;border-radius:4px;}
+
+  .glass{
+    background:var(--glass-bg);
+    backdrop-filter:blur(36px) saturate(175%);
+    -webkit-backdrop-filter:blur(36px) saturate(175%);
+    border:1px solid var(--glass-border);
+    box-shadow:var(--glass-shadow);
+  }
+
+  /* ---------- decorative blob ---------- */
+  .blob-field{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .blob-shape{
+    position:absolute;
+    filter:blur(34px);
+    opacity:.6;
+    border-radius:44% 56% 62% 38% / 48% 42% 58% 52%;
+    animation:float 18s ease-in-out infinite alternate;
+  }
+  @keyframes float{
+    0%{transform:translate(0,0) rotate(0deg) scale(1);}
+    50%{transform:translate(2%,-3%) rotate(6deg) scale(1.04);}
+    100%{transform:translate(-3%,2%) rotate(-4deg) scale(.98);}
+  }
+  .blob-a{
+    width:min(62vw,680px);height:min(62vw,680px);
+    top:-16%;left:-10%;
+    background:
+      radial-gradient(circle at 35% 30%, var(--pink) 0%, transparent 58%),
+      radial-gradient(circle at 60% 55%, var(--lavender) 0%, transparent 60%);
+  }
+  .blob-b{
+    width:min(56vw,600px);height:min(56vw,600px);
+    bottom:-18%;right:-12%;
+    background:
+      radial-gradient(circle at 45% 45%, var(--yellow) 0%, transparent 58%),
+      radial-gradient(circle at 60% 60%, var(--orange) 0%, transparent 60%);
+    opacity:.5;
+  }
+  .page-glow{
+    position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(560px circle at var(--mx,50%) var(--my,38%), rgba(255,255,255,.6), transparent 62%);
+    mix-blend-mode:soft-light;
+  }
+
+  /* ---------- layout ---------- */
+  .page{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;}
+  .top-bar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1.6rem clamp(1.25rem,5vw,3.5rem) 0;
+  }
+  .brand{
+    font-family:var(--font-display);font-style:italic;white-space:nowrap;
+    font-size:clamp(1.05rem,4vw,1.35rem);color:var(--navy);letter-spacing:.01em;
+  }
+  .back-link{
+    font-family:var(--font-display);font-size:.78rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--navy);opacity:.7;
+    position:relative;padding-bottom:.15rem;
+    transition:opacity .3s var(--ease);
+  }
+  .back-link::after{
+    content:'';position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--navy);
+    transition:width .35s var(--ease);
+  }
+  .back-link:hover{opacity:1;}
+  .back-link:hover::after{width:100%;}
+
+  .auth-wrap{
+    flex:1;display:flex;align-items:center;justify-content:center;
+    padding:2.5rem 1.5rem;
+  }
+  .auth-card{
+    width:100%;max-width:440px;
+    border-radius:28px;
+    padding:clamp(2.1rem,5vw,3.2rem);
+    opacity:0;transform:translateY(28px);
+    animation:card-in 1s cubic-bezier(.16,1,.3,1) .1s forwards;
+  }
+  @keyframes card-in{ to{opacity:1;transform:translateY(0);} }
+
+  .auth-title{
+    font-family:var(--font-display);font-style:normal;font-weight:600;
+    font-size:clamp(2rem,5vw,2.6rem);color:var(--navy);line-height:1.05;
+  }
+  .auth-sub{
+    margin-top:.65rem;font-size:.98rem;line-height:1.6;color:var(--ink-soft);
+  }
+
+  form{margin-top:2.2rem;display:flex;flex-direction:column;gap:1.4rem;}
+  .field{display:flex;flex-direction:column;gap:.55rem;}
+  .field-label{
+    font-family:var(--font-display);font-weight:600;font-size:.72rem;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--navy);opacity:.8;
+  }
+  .field-input{
+    position:relative;display:flex;align-items:center;
+    border-bottom:1.5px solid rgba(16,23,63,.22);
+    transition:border-color .3s var(--ease);
+  }
+  .field-input:focus-within{border-color:var(--navy);}
+  .field-input input{
+    width:100%;border:none;background:transparent;outline:none;
+    padding:.6rem .1rem;
+    font-family:var(--font-sans);font-size:1rem;color:var(--ink);
+  }
+  .field-input input::placeholder{color:rgba(43,42,51,.38);}
+  .field-input .toggle-pass{
+    display:flex;align-items:center;justify-content:center;
+    padding:.3rem;color:var(--ink-soft);flex:none;
+    transition:color .25s var(--ease);
+  }
+  .field-input .toggle-pass:hover{color:var(--navy);}
+  .field-input .toggle-pass svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+
+  .field-row{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-top:-.5rem;font-size:.85rem;
+  }
+  .remember{display:flex;align-items:center;gap:.5rem;color:var(--ink-soft);cursor:pointer;}
+  .remember input{
+    appearance:none;width:15px;height:15px;border-radius:4px;
+    border:1.5px solid rgba(16,23,63,.32);background:transparent;
+    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+    transition:background .2s var(--ease),border-color .2s var(--ease);
+  }
+  .remember input:checked{background:var(--navy-deep);border-color:var(--navy-deep);}
+  .remember input:checked::after{
+    content:'';width:4px;height:8px;border:solid var(--paper);
+    border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translate(-1px,-1px);
+  }
+  .forgot{
+    color:var(--navy);opacity:.75;position:relative;padding-bottom:.1rem;
+    transition:opacity .3s var(--ease);
+  }
+  .forgot::after{
+    content:'';position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--navy);
+    transition:width .35s var(--ease);
+  }
+  .forgot:hover{opacity:1;}
+  .forgot:hover::after{width:100%;}
+
+  .btn{
+    padding:1rem 1.6rem;border-radius:999px;width:100%;
+    font-family:var(--font-display);font-size:.92rem;letter-spacing:.18em;text-transform:uppercase;
+    transition:transform .35s var(--ease), box-shadow .35s var(--ease), background .35s var(--ease), opacity .35s var(--ease);
+  }
+  .btn-primary{
+    background:var(--navy-deep);color:var(--paper);
+    box-shadow:0 14px 34px -12px rgba(10,17,64,.55);
+    margin-top:.4rem;
+  }
+  .btn-primary:hover{transform:translateY(-3px);box-shadow:0 20px 40px -12px rgba(10,17,64,.6);background:var(--navy);}
+  .btn-primary:active{transform:translateY(0) scale(.98);}
+  .btn-primary[disabled]{opacity:.7;cursor:default;transform:none;box-shadow:0 14px 34px -12px rgba(10,17,64,.55);}
+
+  .form-note{
+    min-height:1.2rem;text-align:center;font-size:.85rem;color:var(--lavender);
+    opacity:0;transition:opacity .3s var(--ease);
+  }
+  .form-note.show{opacity:1;}
+
+  .divider{
+    display:flex;align-items:center;gap:.9rem;
+    color:var(--ink-soft);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;
+  }
+  .divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(16,23,63,.14);}
+
+  .auth-switch{
+    margin-top:1.6rem;text-align:center;font-size:.92rem;color:var(--ink-soft);
+  }
+  .auth-switch a{
+    color:var(--navy);font-weight:600;position:relative;padding-bottom:.1rem;
+  }
+  .auth-switch a::after{
+    content:'';position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--navy);
+    transition:width .35s var(--ease);
+  }
+  .auth-switch a:hover::after{width:100%;}
+
+  /* ---------- footer ---------- */
+  .site-footer{position:relative;z-index:2;padding:.75rem 1.5rem 2.2rem;}
+  .footer-inner{
+    max-width:1080px;margin:0 auto;padding-top:1.1rem;
+    border-top:1px solid rgba(20,31,99,.14);
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;
+  }
+  .footer-logo{font-family:var(--font-display);font-style:italic;font-size:1.05rem;color:var(--navy);}
+  .footer-tag{
+    font-family:var(--font-display);font-size:.78rem;letter-spacing:.32em;
+    text-transform:uppercase;color:var(--navy);opacity:.7;
+  }
+
+  @media (max-width:480px){
+    .field-row{flex-direction:column;align-items:flex-start;gap:.6rem;}
+    .footer-inner{flex-direction:column;align-items:flex-start;gap:.8rem;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .blob-shape{animation:none;}
+    .auth-card{animation:none;opacity:1;transform:none;}
+  }
+</style>
+
+<div class="blob-field" aria-hidden="true">
+  <div class="blob-shape blob-a"></div>
+  <div class="blob-shape blob-b"></div>
+</div>
+<div class="page-glow" id="glow"></div>
+
+<div class="page">
+  <div class="top-bar">
+    <a class="brand" href="#">ScheduNova</a>
+    <a class="back-link" href="#">Back to Home</a>
+  </div>
+
+  <main class="auth-wrap">
+    <div class="auth-card glass">
+      <h1 class="auth-title">Welcome Back</h1>
+      <p class="auth-sub">Log in to keep your schedule moving.</p>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label class="field-label" for="user-id">User ID</label>
+          <div class="field-input">
+            <input id="user-id" name="userid" type="text" autocomplete="username" placeholder="you@schedunova.com" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="password">Password</label>
+          <div class="field-input">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required>
+            <button type="button" class="toggle-pass" id="toggle-pass" aria-label="Show password" aria-pressed="false">
+              <svg id="eye-icon" viewBox="0 0 24 24">
+                <path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label class="remember"><input type="checkbox" name="remember">Remember me</label>
+          <a class="forgot" href="#">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submit-btn">Login</button>
+        <p class="form-note" id="form-note" role="status" aria-live="polite"></p>
+      </form>
+
+      <p class="auth-switch">New to ScheduNova? <a href="#">Sign up</a></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-logo">ScheduNova</span>
+      <span class="footer-tag">Plan less. Live more.</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var glow = document.getElementById('glow');
+  if(glow && !reduced){
+    window.addEventListener('mousemove', function(e){
+      var mx = (e.clientX / window.innerWidth * 100).toFixed(1) + '%';
+      var my = (e.clientY / window.innerHeight * 100).toFixed(1) + '%';
+      glow.style.setProperty('--mx', mx);
+      glow.style.setProperty('--my', my);
+    });
+  }
+
+  var pwInput = document.getElementById('password');
+  var toggleBtn = document.getElementById('toggle-pass');
+  var eyeIcon = document.getElementById('eye-icon');
+  var eyeOpenPath = '<path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12Z"></path><circle cx="12" cy="12" r="3"></circle>';
+  var eyeClosedPath = '<path d="M3 3l18 18"></path><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c7 0 10.5 7 10.5 7a13.5 13.5 0 0 1-3.1 3.9M6.6 6.6C3.6 8.5 1.5 12 1.5 12S5 19 12 19a10.7 10.7 0 0 0 4.9-1.2"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path>';
+  toggleBtn.addEventListener('click', function(){
+    var showing = pwInput.type === 'text';
+    pwInput.type = showing ? 'password' : 'text';
+    toggleBtn.setAttribute('aria-pressed', String(!showing));
+    toggleBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    eyeIcon.innerHTML = showing ? eyeOpenPath : eyeClosedPath;
+  });
+
+  var form = document.getElementById('login-form');
+  var submitBtn = document.getElementById('submit-btn');
+  var note = document.getElementById('form-note');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!form.checkValidity()){
+      note.textContent = 'Enter your User ID and password to continue.';
+      note.classList.add('show');
+      return;
+    }
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Logging In…';
+    note.textContent = '';
+    note.classList.remove('show');
+    setTimeout(function(){
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Login';
+      note.textContent = 'This is a design preview — no account was created or signed in.';
+      note.classList.add('show');
+    }, 900);
+  });
+})();
+</script>
