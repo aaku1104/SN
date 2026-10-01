@@ -4,9 +4,6 @@
 
 <br/>
 
-<a href="#">
-  <img src="https://readme-typing-svg.demolab.com?font=Georgia&weight=600&size=24&pause=1200&color=10173F&center=true&vCenter=true&width=800&lines=Procrastination-Aware+Adaptive+Productivity+Management;Observe+%E2%86%92+Reason+%E2%86%92+Schedule+%E2%86%92+Monitor+%E2%86%92+Adapt;88.4%25+Prediction+Accuracy+%C2%B7+84.7%25+Task+Completion;Plan+Less.+Live+More." alt="Typing SVG" />
-</a>
 
 <br/><br/>
 
