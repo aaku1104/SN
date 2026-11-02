@@ -38,8 +38,9 @@ ScheduNova answers: ***"When is this task most realistically likely to be comple
 
 The system follows a closed-loop architecture:
 
-```
-Observe  →  Reason  →  Schedule  →  Monitor  →  Adapt
+```mermaid
+flowchart LR
+Observe  -->  Reason  -->  Schedule  -->  Monitor  -->  Adapt
 ```
 
 Behavioural history, execution feedback, task-level constraints, contextual signals, and procrastination-risk scores all feed into every scheduling decision. The result is a schedule that is not just temporally feasible — it is behaviourally realistic.
