@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ScheduNova &mdash; Talk to Nova</title>
+<title>ScheduNova &mdash; Talk to Due</title>
 <style>
   :root{
     --paper:#FDFBF7;
@@ -110,8 +110,8 @@
   .back-link:hover{opacity:1;}
   .back-link:hover::after{width:100%;}
 
-  /* ---------- nova stage ---------- */
-  .nova-stage{
+  /* ---------- due stage ---------- */
+  .due-stage{
     flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
     padding:3rem 1.5rem 4rem;text-align:center;
   }
@@ -208,7 +208,7 @@
   .orb-wrap.is-thinking .orb-fringe.fr-b{animation-duration:1.5s;}
   .orb-wrap.is-thinking .orb-ring{animation-duration:4s;}
 
-  .nova-state{
+  .due-state{
     margin-top:2.4rem;
     font-family:var(--font-display);font-style:italic;
     font-size:clamp(1.15rem,3vw,1.45rem);color:var(--navy);
@@ -324,7 +324,7 @@
     <a class="back-link" href="ScheduNova-Dashboard.html">Back to Dashboard</a>
   </nav>
 
-  <main class="nova-stage">
+  <main class="due-stage">
     <div class="orb-wrap" id="orb-wrap">
       <div class="orb-halo">
         <span class="orb-fringe fr-a"></span>
@@ -337,10 +337,10 @@
       </div>
     </div>
 
-    <p class="nova-state" id="nova-state">Tap to speak with Nova</p>
+    <p class="due-state" id="due-state">Tap to speak with Due</p>
 
     <div class="mic-wrap">
-      <button type="button" class="mic-btn" id="mic-btn" aria-label="Tap to speak with Nova" aria-pressed="false">
+      <button type="button" class="mic-btn" id="mic-btn" aria-label="Tap to speak with Due" aria-pressed="false">
         <span class="mic-ring" aria-hidden="true"></span>
         <span class="mic-ring r2" aria-hidden="true"></span>
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -361,7 +361,7 @@
 
     <div class="transcript-panel glass" id="transcript-panel" hidden>
       <p class="transcript-you">You said: &ldquo;<strong id="transcript-you-text"></strong>&rdquo;</p>
-      <p class="transcript-nova"><span class="dot" aria-hidden="true"></span><span id="transcript-nova-text"></span></p>
+      <p class="transcript-due"><span class="dot" aria-hidden="true"></span><span id="transcript-due-text"></span></p>
     </div>
   </main>
 
@@ -391,10 +391,10 @@
   var orbWrap = document.getElementById('orb-wrap');
   var micBtn = document.getElementById('mic-btn');
   var micLabel = document.getElementById('mic-label');
-  var novaState = document.getElementById('nova-state');
+  var dueState = document.getElementById('due-state');
   var transcriptPanel = document.getElementById('transcript-panel');
   var transcriptYouText = document.getElementById('transcript-you-text');
-  var transcriptNovaText = document.getElementById('transcript-nova-text');
+  var transcriptDueText = document.getElementById('transcript-due-text');
   var fallbackLink = document.getElementById('fallback-link');
   var fallbackForm = document.getElementById('fallback-form');
   var fallbackInput = document.getElementById('fallback-input');
@@ -427,19 +427,19 @@
 
   function showResponse(heardText){
     if(!heardText || !heardText.trim()){
-      novaState.textContent = 'Tap to speak with Nova';
+      dueState.textContent = 'Tap to speak with Due';
       return;
     }
     transcriptYouText.textContent = heardText;
-    transcriptNovaText.innerHTML = replyFor(heardText);
+    transcriptDueText.innerHTML = replyFor(heardText);
     transcriptPanel.hidden = false;
     requestAnimationFrame(function(){ transcriptPanel.classList.add('show'); });
-    novaState.textContent = 'Here’s what I did';
+    dueState.textContent = 'Here’s what I did';
   }
 
   function thinkThenRespond(heardText){
     setStage('thinking');
-    novaState.textContent = 'Nova is thinking…';
+    dueState.textContent = 'Due is thinking…';
     micLabel.textContent = 'Tap to speak';
     setTimeout(function(){
       setStage('idle');
@@ -467,7 +467,7 @@
         else { interim += e.results[i][0].transcript; }
       }
       var shown = (finalTranscript + ' ' + interim).trim();
-      novaState.textContent = shown ? '“' + shown + '”' : 'Listening…';
+      dueState.textContent = shown ? '“' + shown + '”' : 'Listening…';
     };
     recognition.onend = function(){
       listening = false;
@@ -477,7 +477,7 @@
         thinkThenRespond(finalTranscript.trim());
       } else {
         setStage('idle');
-        novaState.textContent = 'Tap to speak with Nova';
+        dueState.textContent = 'Tap to speak with Due';
         micLabel.textContent = 'Tap to speak';
       }
     };
@@ -486,7 +486,7 @@
       micBtn.classList.remove('is-listening');
       micBtn.setAttribute('aria-pressed', 'false');
       setStage('idle');
-      novaState.textContent = 'I didn’t catch that — try again?';
+      dueState.textContent = 'I didn’t catch that — try again?';
       micLabel.textContent = 'Tap to speak';
     };
 
@@ -502,14 +502,14 @@
       micBtn.classList.add('is-listening');
       micBtn.setAttribute('aria-pressed', 'true');
       setStage('listening');
-      novaState.textContent = 'Listening…';
+      dueState.textContent = 'Listening…';
       micLabel.textContent = 'Tap to stop';
       try { recognition.start(); }
       catch(err){
         listening = false;
         micBtn.classList.remove('is-listening');
         setStage('idle');
-        novaState.textContent = 'Tap to speak with Nova';
+        dueState.textContent = 'Tap to speak with Due';
       }
     });
   } else {

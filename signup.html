@@ -155,8 +155,8 @@
   .field-group{margin-top:1.8rem;display:flex;flex-direction:column;gap:1.3rem;}
   .field{display:flex;flex-direction:column;gap:.55rem;}
   .field-label{
-    font-family:var(--font-display);font-weight:600;font-size:.72rem;
-    letter-spacing:.14em;text-transform:uppercase;color:var(--navy);opacity:.8;
+    font-family:var(--font-sans);font-weight:600;font-size:.76rem;line-height:1.4;
+    letter-spacing:.01em;text-transform:none;color:var(--navy);opacity:.9;
   }
   .field-input{
     position:relative;display:flex;align-items:center;
@@ -217,7 +217,7 @@
   .qa-row{
     display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
   }
-  .qa-text{font-size:1rem;color:var(--ink);}
+  .qa-text{font-family:var(--font-sans);font-weight:600;font-size:.76rem;line-height:1.4;letter-spacing:.01em;color:var(--navy);opacity:.9;}
   .segmented{
     display:inline-flex;border-radius:999px;background:rgba(16,23,63,.06);
     padding:4px;gap:2px;flex:none;
@@ -230,16 +230,62 @@
   .seg-btn.active{background:var(--navy-deep);color:var(--paper);}
   .qa-time{margin-top:1rem;}
   .qa-time[hidden]{display:none;}
+  .qa-time .field-group{margin-top:0;}
+
+  /* ---------- option chips (single / multi select) ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:.5rem;}
+  .chip{
+    padding:.5rem 1rem;border-radius:999px;
+    border:1px solid rgba(16,23,63,.2);
+    font-family:var(--font-sans);font-size:.85rem;color:var(--ink-soft);
+    transition:background .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease);
+  }
+  .chip:hover{border-color:var(--navy);}
+  .chip.active{background:var(--navy-deep);color:var(--paper);border-color:var(--navy-deep);}
+  .other-wrap[hidden]{display:none;}
+  .step-divider{margin-top:2rem;padding-top:1.6rem;border-top:1px solid rgba(16,23,63,.1);}
+  .sub-title{
+    font-family:var(--font-display);font-weight:600;font-size:1.15rem;color:var(--navy);
+  }
+
+  /* ---------- timetable upload ---------- */
+  .dropzone{
+    margin-top:1.8rem;display:flex;flex-direction:column;align-items:center;gap:.5rem;
+    padding:2.4rem 1.2rem;text-align:center;cursor:pointer;
+    border-radius:20px;border:1.5px dashed rgba(16,23,63,.32);
+    transition:border-color .25s var(--ease),background .25s var(--ease);
+  }
+  .dropzone:hover,.dropzone.drag{border-color:var(--navy);background:rgba(16,23,63,.04);}
+  .dropzone svg{width:30px;height:30px;stroke:var(--navy);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+  .drop-title{font-family:var(--font-display);font-weight:600;color:var(--navy);font-size:1rem;}
+  .drop-sub{font-size:.82rem;color:var(--ink-soft);}
+  .file-list{margin-top:1.2rem;display:flex;flex-direction:column;gap:.5rem;}
+  .file-item{
+    display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    padding:.7rem 1rem;border-radius:14px;background:rgba(16,23,63,.05);font-size:.9rem;color:var(--navy);
+  }
+  .file-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+  /* ---------- control slider ---------- */
+  .slider-wrap{margin-top:.4rem;}
+  .slider-ends{display:flex;justify-content:space-between;gap:1rem;font-size:.82rem;color:var(--ink-soft);margin-top:.6rem;}
+  .slider-ends span:last-child{text-align:right;}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--lavender),var(--orange),var(--yellow));outline:none;margin:.9rem 0 0;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--navy-deep);border:3px solid var(--paper);box-shadow:0 4px 12px rgba(10,17,64,.4);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--navy-deep);border:3px solid var(--paper);box-shadow:0 4px 12px rgba(10,17,64,.4);cursor:pointer;}
 
   /* ---------- events ---------- */
   .event-list{margin-top:1.7rem;display:flex;flex-direction:column;}
   .event-item{
-    display:flex;gap:1rem;align-items:flex-end;
-    padding-bottom:1.2rem;margin-bottom:1.2rem;
+    display:flex;flex-direction:column;gap:1.1rem;
+    padding-bottom:1.4rem;margin-bottom:1.4rem;
     border-bottom:1px solid rgba(16,23,63,.1);
   }
-  .event-item .field{flex:1;}
-  .event-item .field.date-field{flex:0 0 152px;}
+  .event-head{display:flex;align-items:center;justify-content:space-between;}
+  .event-row{display:flex;gap:1rem;align-items:flex-end;}
+  .event-row .field{flex:1;}
+  .event-row .field.date-field{flex:0 0 152px;}
+  .event-row .field.time-field{flex:0 0 132px;}
   .remove-event{
     flex:none;color:var(--ink-soft);padding:.35rem;font-size:1.35rem;line-height:1;
     transition:color .2s var(--ease);
@@ -317,9 +363,8 @@
   }
 
   @media (max-width:480px){
-    .event-item{flex-direction:column;align-items:stretch;}
-    .event-item .field.date-field{flex:1;}
-    .remove-event{align-self:flex-end;}
+    .event-row{flex-direction:column;align-items:stretch;}
+    .event-row .field.date-field,.event-row .field.time-field{flex:1;}
     .footer-inner{flex-direction:column;align-items:flex-start;gap:.8rem;}
   }
 
@@ -346,7 +391,7 @@
     <div class="auth-card glass">
 
       <div class="stepper">
-        <p class="step-label">Step <span id="step-current">1</span> of <span id="step-total">5</span></p>
+        <p class="step-label">Step <span id="step-current">1</span> of <span id="step-total">9</span></p>
         <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
       </div>
 
@@ -386,126 +431,194 @@
           </div>
         </section>
 
-        <!-- Step 2: meals -->
+        <!-- Step 2: About You -->
         <section class="step" data-step="2" style="--accent:var(--pink);">
           <div class="step-accent"></div>
-          <h1 class="auth-title">Your Day, From the Start</h1>
-          <p class="auth-sub">Nova uses this to build a schedule that actually fits.</p>
+          <h1 class="auth-title">About You</h1>
+          <p class="auth-sub">Just what Due needs to understand your context.</p>
 
           <div class="field-group">
             <div class="field">
-              <label class="field-label" id="wake-time-label">What time do you usually wake up?</label>
-              <button type="button" class="field-input picker-trigger" data-picker="time" data-target="wake-time" aria-labelledby="wake-time-label">
-                <span class="picker-value placeholder">Select time</span>
-                <svg class="picker-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5V12l3 2"></path></svg>
-              </button>
-              <input type="hidden" id="wake-time">
-            </div>
-          </div>
-
-          <div class="qa-block">
-            <div class="qa-row">
-              <span class="qa-text">Do you eat breakfast?</span>
-              <div class="segmented" data-target="breakfast">
-                <button type="button" class="seg-btn" data-value="yes">Yes</button>
-                <button type="button" class="seg-btn" data-value="no">No, I skip it</button>
+              <span class="field-label">What are you currently studying?</span>
+              <div class="chips" data-name="study" data-mode="single" data-other="study-other-wrap" data-options="School|Undergraduate|Postgraduate|Other"></div>
+              <div class="other-wrap" id="study-other-wrap" hidden>
+                <div class="field-input"><input id="study-other" type="text" placeholder="Please specify"></div>
               </div>
             </div>
-            <div class="qa-time" id="breakfast-time-wrap" hidden>
-              <div class="field">
-                <label class="field-label" id="breakfast-time-label">What time?</label>
-                <button type="button" class="field-input picker-trigger" data-picker="time" data-target="breakfast-time" aria-labelledby="breakfast-time-label">
-                  <span class="picker-value placeholder">Select time</span>
-                  <svg class="picker-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5V12l3 2"></path></svg>
-                </button>
-                <input type="hidden" id="breakfast-time">
-              </div>
+            <div class="field">
+              <label class="field-label" for="year">What year/grade are you in?</label>
+              <div class="field-input"><input id="year" type="text" placeholder="e.g. 3rd year, Grade 11"></div>
             </div>
-          </div>
-
-          <div class="qa-block">
-            <div class="qa-row">
-              <span class="qa-text">Do you eat lunch?</span>
-              <div class="segmented" data-target="lunch">
-                <button type="button" class="seg-btn" data-value="yes">Yes</button>
-                <button type="button" class="seg-btn" data-value="no">No, I skip it</button>
-              </div>
+            <div class="field">
+              <label class="field-label" for="branch">What is your course/branch?</label>
+              <div class="field-input"><input id="branch" type="text" placeholder="e.g. Computer Engineering, Science stream"></div>
             </div>
-            <div class="qa-time" id="lunch-time-wrap" hidden>
-              <div class="field">
-                <label class="field-label" id="lunch-time-label">What time?</label>
-                <button type="button" class="field-input picker-trigger" data-picker="time" data-target="lunch-time" aria-labelledby="lunch-time-label">
-                  <span class="picker-value placeholder">Select time</span>
-                  <svg class="picker-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5V12l3 2"></path></svg>
-                </button>
-                <input type="hidden" id="lunch-time">
-              </div>
-            </div>
-          </div>
-
-          <div class="qa-block">
-            <div class="qa-row">
-              <span class="qa-text">Do you eat dinner?</span>
-              <div class="segmented" data-target="dinner">
-                <button type="button" class="seg-btn" data-value="yes">Yes</button>
-                <button type="button" class="seg-btn" data-value="no">No, I skip it</button>
-              </div>
-            </div>
-            <div class="qa-time" id="dinner-time-wrap" hidden>
-              <div class="field">
-                <label class="field-label" id="dinner-time-label">What time?</label>
-                <button type="button" class="field-input picker-trigger" data-picker="time" data-target="dinner-time" aria-labelledby="dinner-time-label">
-                  <span class="picker-value placeholder">Select time</span>
-                  <svg class="picker-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5V12l3 2"></path></svg>
-                </button>
-                <input type="hidden" id="dinner-time">
+            <div class="field">
+              <span class="field-label">What are your main academic responsibilities?</span>
+              <div class="chips" data-name="resp" data-mode="multi" data-other="resp-other-wrap" data-options="Classes|Assignments|Projects|Labs|Exams|Research|Internship / placement prep / part-time|Other"></div>
+              <div class="other-wrap" id="resp-other-wrap" hidden>
+                <div class="field-input"><input id="resp-other" type="text" placeholder="Please specify"></div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Step 3: school/college -->
+        <!-- Step 3: Typical day (morning + commute) -->
         <section class="step" data-step="3" style="--accent:var(--orange);">
           <div class="step-accent"></div>
-          <h1 class="auth-title">School or College Hours</h1>
-          <p class="auth-sub">So Nova can plan around your classes.</p>
+          <h1 class="auth-title">Your Typical Day</h1>
+          <p class="auth-sub">Walk Due through a typical weekday &mdash; starting with your morning.</p>
 
-          <div class="qa-block" style="margin-top:1.8rem;border-top:none;padding-top:0;">
+          <div class="field-group">
+            <div class="field tf" data-id="wake-time" data-label="What time do you usually wake up?"></div>
+            <div class="field">
+              <label class="field-label" for="after-wake">What do you usually do after waking up?</label>
+              <div class="field-input"><input id="after-wake" type="text" placeholder="e.g. Phone, workout, chai, get ready"></div>
+            </div>
+            <div class="field">
+              <span class="field-label">How long does your morning routine usually take?</span>
+              <div class="chips" data-name="routine" data-mode="single" data-options="Under 30 min|30–60 min|1–2 hours|2+ hours"></div>
+            </div>
+            <div class="field tf" data-id="leave-time" data-label="What time do you usually leave for school/college?"></div>
+            <div class="field">
+              <span class="field-label">How do you usually travel?</span>
+              <div class="chips" data-name="travel" data-mode="single" data-options="Walk|Bicycle|Bus|Train / Metro|Two-wheeler|Car / Cab|I live on campus"></div>
+            </div>
+            <div class="field">
+              <span class="field-label">How long does your commute take?</span>
+              <div class="chips" data-name="commute" data-mode="single" data-options="Under 15 min|15–30 min|30–60 min|1+ hour"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 4: Typical day (after college, evening, sleep) -->
+        <section class="step" data-step="4" style="--accent:var(--yellow);">
+          <div class="step-accent"></div>
+          <h1 class="auth-title">After College, Into the Night</h1>
+          <p class="auth-sub">The rest of your day, from coming home to sleep.</p>
+
+          <div class="field-group">
+            <div class="field tf" data-id="return-time" data-label="What time do you usually return home?"></div>
+            <div class="field">
+              <label class="field-label" for="after-return">What do you usually do after returning?</label>
+              <div class="field-input"><input id="after-return" type="text" placeholder="e.g. Rest, snack, nap, family time"></div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="responsibilities">Any regular responsibilities after school/college?</label>
+              <div class="field-input"><input id="responsibilities" type="text" placeholder="e.g. Tuition, part-time job, chores, none"></div>
+            </div>
+            <div class="field">
+              <span class="field-label">When do you usually study outside classes?</span>
+              <div class="chips" data-name="study-when" data-mode="multi" data-options="Early morning|Afternoon|Evening|Late night|It varies"></div>
+            </div>
+            <div class="field">
+              <span class="field-label">When do you usually have free/personal time?</span>
+              <div class="chips" data-name="free-when" data-mode="multi" data-options="Morning|Afternoon|Evening|Late night|It varies"></div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="evening">What activities do you normally do in the evening?</label>
+              <div class="field-input"><input id="evening" type="text" placeholder="e.g. Gym, walk, gaming, dinner with family"></div>
+            </div>
+            <div class="field tf" data-id="sleep-time" data-label="What time do you usually go to sleep?"></div>
+          </div>
+
+          <div class="qa-block">
             <div class="qa-row">
-              <span class="qa-text">Do you attend school or college?</span>
-              <div class="segmented" data-target="school">
+              <span class="qa-text">Is your weekend schedule different?</span>
+              <div class="segmented" data-target="weekend">
                 <button type="button" class="seg-btn" data-value="yes">Yes</button>
-                <button type="button" class="seg-btn" data-value="no">No</button>
+                <button type="button" class="seg-btn" data-value="no">No, it&rsquo;s similar</button>
               </div>
             </div>
-            <div class="qa-time" id="school-time-wrap" hidden>
-              <div class="field">
-                <label class="field-label" id="school-time-label">What time does it start?</label>
-                <button type="button" class="field-input picker-trigger" data-picker="time" data-target="school-time" aria-labelledby="school-time-label">
-                  <span class="picker-value placeholder">Select time</span>
-                  <svg class="picker-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5V12l3 2"></path></svg>
-                </button>
-                <input type="hidden" id="school-time">
+            <div class="qa-time" id="weekend-time-wrap" hidden>
+              <div class="field-group">
+                <div class="field tf" data-id="weekend-wake" data-label="Weekend wake-up time"></div>
+                <div class="field tf" data-id="weekend-sleep" data-label="Weekend bedtime"></div>
+                <div class="field">
+                  <label class="field-label" for="weekend-notes">How does your weekend usually look?</label>
+                  <div class="field-input"><input id="weekend-notes" type="text" placeholder="e.g. Late mornings, catch-up study, outings"></div>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Step 4: events -->
-        <section class="step" data-step="4" style="--accent:var(--yellow);">
+        <!-- Step 5: energy + priorities -->
+        <section class="step" data-step="5" style="--accent:var(--lavender);">
           <div class="step-accent"></div>
-          <h1 class="auth-title">Anything Coming Up?</h1>
-          <p class="auth-sub">Add important events Nova should keep in mind. You can skip this and add them later.</p>
+          <h1 class="auth-title">Your Energy &amp; Priorities</h1>
+          <p class="auth-sub">So Due can place the right things at the right time.</p>
 
-          <div class="event-list" id="event-list"></div>
-          <button type="button" class="add-event-btn" id="add-event">+ Add an Event</button>
+          <div class="field-group">
+            <div class="field">
+              <span class="field-label">When during the day do you usually feel most productive?</span>
+              <div class="chips" data-name="productive" data-mode="single" data-options="Morning|Afternoon|Evening|Night|It varies"></div>
+            </div>
+            <div class="field">
+              <span class="field-label">What would you like to make time for outside academics?</span>
+              <div class="chips" data-name="maketime" data-mode="multi" data-other="maketime-other-wrap" data-options="Exercise|Hobbies|Reading|Learning new skills|Personal projects|Friends / social time|Family|Relaxation|Other"></div>
+              <div class="other-wrap" id="maketime-other-wrap" hidden>
+                <div class="field-input"><input id="maketime-other" type="text" placeholder="Please specify"></div>
+              </div>
+            </div>
+          </div>
         </section>
 
-        <!-- Step 5: summary -->
-        <section class="step" data-step="5" style="--accent:var(--navy);">
+        <!-- Step 6: timetable -->
+        <section class="step" data-step="6" style="--accent:var(--pink);">
+          <div class="step-accent"></div>
+          <h1 class="auth-title">Your College/School Timetable</h1>
+          <p class="auth-sub">Upload your timetable so Due can understand your fixed commitments. You can skip this and add it later.</p>
+
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload timetable">
+            <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"></path><path d="M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3"></path></svg>
+            <span class="drop-title">Drop your timetable here, or browse</span>
+            <span class="drop-sub">PDF, image, or Excel/CSV</span>
+          </div>
+          <input type="file" id="file-input" accept=".pdf,image/*,.csv,.xls,.xlsx" multiple hidden>
+          <div class="file-list" id="file-list"></div>
+        </section>
+
+        <!-- Step 7: events -->
+        <section class="step" data-step="7" style="--accent:var(--orange);">
+          <div class="step-accent"></div>
+          <h1 class="auth-title">What&rsquo;s Coming Up?</h1>
+          <p class="auth-sub">What do you have coming up this week? Add real commitments Due should plan around. You can skip this and add them later.</p>
+
+          <div class="event-list" id="event-list"></div>
+          <button type="button" class="add-event-btn" id="add-event">+ Add another event</button>
+        </section>
+
+        <!-- Step 8: preferences -->
+        <section class="step" data-step="8" style="--accent:var(--yellow);">
+          <div class="step-accent"></div>
+          <h1 class="auth-title">How Should Due Work With You?</h1>
+          <p class="auth-sub">Your preferences, so Due fits around you &mdash; not the other way round.</p>
+
+          <div class="field-group">
+            <div class="field">
+              <span class="field-label">How much control would you like Due to have?</span>
+              <div class="slider-wrap">
+                <input type="range" id="control" min="0" max="100" value="50" aria-label="Level of control for Due">
+                <div class="slider-ends"><span>I prefer to plan myself</span><span>Due handles more of my planning</span></div>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label">If something can&rsquo;t be completed as scheduled, what should Due do?</span>
+              <div class="chips" data-name="fallback" data-mode="single" data-options="Ask me what happened|Suggest another time|Find the next suitable slot automatically|Give me a few alternatives|Let me decide"></div>
+            </div>
+            <div class="field">
+              <span class="field-label">How would you like reminders?</span>
+              <div class="chips" data-name="reminders" data-mode="single" data-options="Gentle reminders|Reminder + reason|Only important reminders|Multiple reminders|I'll decide later"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 9: summary -->
+        <section class="step" data-step="9" style="--accent:var(--navy);">
           <div class="step-accent"></div>
           <h1 class="auth-title">You&rsquo;re All Set</h1>
-          <p class="auth-sub">Nova has learned your rhythm. Here&rsquo;s what we&rsquo;ve got.</p>
+          <p class="auth-sub">Due has learned your rhythm. Here&rsquo;s what we&rsquo;ve got.</p>
           <div class="summary" id="summary"></div>
         </section>
 
@@ -573,7 +686,12 @@
     });
   });
 
-  /* ---- formatting helpers ---- */
+  /* ---- helpers ---- */
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
   function fmtTime(val){
     if(!val) return '—';
     var parts = val.split(':');
@@ -589,6 +707,57 @@
     if(isNaN(d.getTime())) return val;
     return d.toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'});
   }
+  function val(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+  /* ---- time field builder (same glass time picker as before) ---- */
+  function timeFieldInner(id, label){
+    return '<label class="field-label" id="' + id + '-label">' + label + '</label>' +
+      '<button type="button" class="field-input picker-trigger" data-picker="time" data-target="' + id + '" aria-labelledby="' + id + '-label">' +
+        '<span class="picker-value placeholder">Select time</span>' +
+        '<svg class="picker-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5V12l3 2"></path></svg>' +
+      '</button>' +
+      '<input type="hidden" id="' + id + '">';
+  }
+  document.querySelectorAll('.tf').forEach(function(el){
+    el.innerHTML = timeFieldInner(el.getAttribute('data-id'), el.getAttribute('data-label'));
+  });
+
+  /* ---- option chips ---- */
+  function initChips(root){
+    root.querySelectorAll('.chips').forEach(function(group){
+      if(group.getAttribute('data-ready')) return;
+      group.setAttribute('data-ready','1');
+      var multi = group.getAttribute('data-mode') === 'multi';
+      var otherId = group.getAttribute('data-other');
+      group.getAttribute('data-options').split('|').forEach(function(opt){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        b.setAttribute('data-value', opt);
+        b.textContent = opt;
+        b.addEventListener('click', function(){
+          if(multi){ b.classList.toggle('active'); }
+          else{
+            var was = b.classList.contains('active');
+            group.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('active'); });
+            if(!was) b.classList.add('active');
+          }
+          if(otherId){
+            var wrap = document.getElementById(otherId);
+            var otherChip = group.querySelector('.chip[data-value="Other"]');
+            wrap.hidden = !(otherChip && otherChip.classList.contains('active'));
+          }
+        });
+        group.appendChild(b);
+      });
+    });
+  }
+  function chipVals(group){
+    if(!group) return [];
+    return Array.prototype.slice.call(group.querySelectorAll('.chip.active')).map(function(c){ return c.getAttribute('data-value'); });
+  }
+  function chipsByName(name){ return chipVals(document.querySelector('.chips[data-name="' + name + '"]')); }
+  initChips(document);
 
   /* ---- custom glass time & date pickers ---- */
   var timePanel = document.getElementById('time-picker-panel');
@@ -607,12 +776,12 @@
     for(var h = 0; h < 24; h++){
       for(var m = 0; m < 60; m += 15){
         var hh = (h < 10 ? '0' : '') + h, mm = (m < 10 ? '0' : '') + m;
-        var val = hh + ':' + mm;
+        var v = hh + ':' + mm;
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'time-option';
-        btn.setAttribute('data-value', val);
-        btn.textContent = fmtTime(val);
+        btn.setAttribute('data-value', v);
+        btn.textContent = fmtTime(v);
         btn.addEventListener('click', function(){
           selectTime(this.getAttribute('data-value'));
         });
@@ -660,10 +829,10 @@
     if(sel) sel.scrollIntoView({block:'center'});
   }
 
-  function selectTime(val){
+  function selectTime(v){
     if(!activeTimeInput) return;
-    activeTimeInput.value = val;
-    setTriggerValue(activeTimeTrigger, fmtTime(val), true);
+    activeTimeInput.value = v;
+    setTriggerValue(activeTimeTrigger, fmtTime(v), true);
     closeAllPickers();
   }
 
@@ -697,14 +866,14 @@
     for(var d = 1; d <= daysInMonth; d++){
       var mm = String(dateViewMonth + 1).padStart(2,'0');
       var dd = String(d).padStart(2,'0');
-      var val = dateViewYear + '-' + mm + '-' + dd;
+      var v = dateViewYear + '-' + mm + '-' + dd;
       var cell = document.createElement('button');
       cell.type = 'button';
       cell.className = 'date-cell';
-      if(val === todayStr) cell.classList.add('today');
-      if(val === selectedVal) cell.classList.add('selected');
+      if(v === todayStr) cell.classList.add('today');
+      if(v === selectedVal) cell.classList.add('selected');
       cell.textContent = d;
-      cell.setAttribute('data-value', val);
+      cell.setAttribute('data-value', v);
       cell.addEventListener('click', function(){
         selectDate(this.getAttribute('data-value'));
       });
@@ -712,10 +881,10 @@
     }
   }
 
-  function selectDate(val){
+  function selectDate(v){
     if(!activeDateInput) return;
-    activeDateInput.value = val;
-    setTriggerValue(activeDateTrigger, fmtDate(val), true);
+    activeDateInput.value = v;
+    setTriggerValue(activeDateTrigger, fmtDate(v), true);
     closeAllPickers();
   }
 
@@ -764,6 +933,44 @@
     });
   });
 
+  /* ---- timetable upload ---- */
+  var dropzone = document.getElementById('dropzone');
+  var fileInput = document.getElementById('file-input');
+  var fileListEl = document.getElementById('file-list');
+  var files = [];
+
+  function renderFiles(){
+    fileListEl.innerHTML = '';
+    files.forEach(function(f, i){
+      var row = document.createElement('div');
+      row.className = 'file-item';
+      row.innerHTML = '<span>' + esc(f.name) + '</span><button type="button" class="remove-event" aria-label="Remove file">&times;</button>';
+      row.querySelector('button').addEventListener('click', function(){
+        files.splice(i, 1);
+        renderFiles();
+      });
+      fileListEl.appendChild(row);
+    });
+  }
+  function addFiles(list){
+    Array.prototype.slice.call(list).forEach(function(f){ files.push(f); });
+    renderFiles();
+  }
+  dropzone.addEventListener('click', function(){ fileInput.click(); });
+  dropzone.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fileInput.click(); }
+  });
+  fileInput.addEventListener('change', function(){ addFiles(fileInput.files); fileInput.value = ''; });
+  ['dragenter','dragover'].forEach(function(ev){
+    dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.add('drag'); });
+  });
+  ['dragleave','drop'].forEach(function(ev){
+    dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.remove('drag'); });
+  });
+  dropzone.addEventListener('drop', function(e){
+    if(e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
+  });
+
   /* ---- dynamic event list ---- */
   var eventList = document.getElementById('event-list');
   var addEventBtn = document.getElementById('add-event');
@@ -777,24 +984,36 @@
     var row = document.createElement('div');
     row.className = 'event-item';
     row.innerHTML =
-      '<div class="field">' +
-        '<label class="field-label" id="name-' + id + '-label">Event Name</label>' +
-        '<div class="field-input"><input id="name-' + id + '" type="text" class="event-name" placeholder="e.g. Final exam"></div>' +
+      '<div class="event-head"><span class="field-label">Event</span>' +
+        '<button type="button" class="remove-event" aria-label="Remove event">&times;</button></div>' +
+      '<div class="event-row">' +
+        '<div class="field">' +
+          '<label class="field-label" for="name-' + id + '">Event Name</label>' +
+          '<div class="field-input"><input id="name-' + id + '" type="text" class="event-name" placeholder="e.g. DBMS internal exam"></div>' +
+        '</div>' +
       '</div>' +
-      '<div class="field date-field">' +
-        '<label class="field-label" id="date-' + id + '-label">Date</label>' +
-        '<button type="button" class="field-input picker-trigger" data-picker="date" data-target="date-' + id + '" aria-labelledby="date-' + id + '-label">' +
-          '<span class="picker-value placeholder">Select date</span>' +
-          '<svg class="picker-icon" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>' +
-        '</button>' +
-        '<input type="hidden" id="date-' + id + '" class="event-date">' +
+      '<div class="event-row">' +
+        '<div class="field date-field">' +
+          '<label class="field-label" id="date-' + id + '-label">Date</label>' +
+          '<button type="button" class="field-input picker-trigger" data-picker="date" data-target="date-' + id + '" aria-labelledby="date-' + id + '-label">' +
+            '<span class="picker-value placeholder">Select date</span>' +
+            '<svg class="picker-icon" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>' +
+          '</button>' +
+          '<input type="hidden" id="date-' + id + '" class="event-date">' +
+        '</div>' +
+        '<div class="field time-field">' + timeFieldInner('time-' + id, 'Time') + '</div>' +
       '</div>' +
-      '<button type="button" class="remove-event" aria-label="Remove event">&times;</button>';
+      '<div class="field"><span class="field-label">Type</span>' +
+        '<div class="chips event-type" data-mode="single" data-options="Exam|Assignment|Project submission|Presentation|Meeting|Personal event|Travel|Other"></div></div>' +
+      '<div class="field"><span class="field-label">Importance</span>' +
+        '<div class="chips event-imp" data-mode="single" data-options="High|Medium|Low"></div></div>';
     row.querySelector('.remove-event').addEventListener('click', function(){
       row.remove();
+      eventCount--;
       updateAddEventVisibility();
     });
     eventList.appendChild(row);
+    initChips(row);
     updateAddEventVisibility();
   }
   function updateAddEventVisibility(){
@@ -843,7 +1062,7 @@
 
   function validateStep(n){
     if(n === 1){
-      var userid = document.getElementById('su-userid').value.trim();
+      var userid = val('su-userid');
       var pass = document.getElementById('su-password').value;
       var confirm = document.getElementById('su-confirm').value;
       if(!userid) return 'Enter a User ID to continue.';
@@ -852,54 +1071,67 @@
       return null;
     }
     if(n === 2){
-      var wake = document.getElementById('wake-time').value;
-      if(!wake) return 'Let us know your usual wake-up time.';
-      var meals = ['breakfast','lunch','dinner'];
-      for(var i=0;i<meals.length;i++){
-        var v = segValue(meals[i]);
-        if(!v) return 'Tell us whether you eat ' + meals[i] + '.';
-        if(v === 'yes' && !document.getElementById(meals[i] + '-time').value){
-          return 'Add a time for ' + meals[i] + ', or mark it as skipped.';
-        }
-      }
+      if(!chipsByName('study').length) return 'Tell us what you’re currently studying.';
+      if(!val('year')) return 'Tell us your year or grade.';
+      if(!val('branch')) return 'Tell us your course or branch.';
+      if(!chipsByName('resp').length) return 'Pick at least one academic responsibility.';
       return null;
     }
     if(n === 3){
-      var v = segValue('school');
-      if(!v) return 'Let us know if you attend school or college.';
-      if(v === 'yes' && !document.getElementById('school-time').value){
-        return 'Add a start time for school or college.';
-      }
+      if(!val('wake-time')) return 'Let us know your usual wake-up time.';
+      return null;
+    }
+    if(n === 4){
+      if(!val('sleep-time')) return 'Let us know when you usually go to sleep.';
+      if(!segValue('weekend')) return 'Tell us whether your weekend looks different.';
+      return null;
+    }
+    if(n === 5){
+      if(!chipsByName('productive').length) return 'Pick when you feel most productive.';
+      return null;
+    }
+    if(n === 8){
+      if(!chipsByName('fallback').length) return 'Choose what Due should do if a plan slips.';
+      if(!chipsByName('reminders').length) return 'Choose how you’d like reminders.';
       return null;
     }
     return null;
   }
 
-  function mealSummary(name){
-    var v = segValue(name);
-    if(v === 'yes') return fmtTime(document.getElementById(name + '-time').value);
-    if(v === 'no') return 'Skipped';
-    return '—';
+  function controlLabel(v){
+    v = parseInt(v, 10);
+    if(v < 34) return 'I plan, Due assists';
+    if(v < 67) return 'Balanced';
+    return 'Due leads planning';
   }
+  function joinOr(arr, fallback){ return arr.length ? esc(arr.join(', ')) : fallback; }
 
   function renderSummary(){
     var summary = document.getElementById('summary');
+    var study = chipsByName('study')[0] || '—';
     var rows = [
-      ['User ID', document.getElementById('su-userid').value.trim() || '—'],
-      ['Wake-up time', fmtTime(document.getElementById('wake-time').value)],
-      ['Breakfast', mealSummary('breakfast')],
-      ['Lunch', mealSummary('lunch')],
-      ['Dinner', mealSummary('dinner')]
+      ['User ID', esc(val('su-userid') || '—')],
+      ['Studying', esc([study, val('year'), val('branch')].filter(function(x){ return x && x !== '—'; }).join(' · ') || '—')],
+      ['Responsibilities', joinOr(chipsByName('resp'), '—')],
+      ['Wake-up', fmtTime(val('wake-time'))],
+      ['Leave / return', fmtTime(val('leave-time')) + ' / ' + fmtTime(val('return-time'))],
+      ['Sleep', fmtTime(val('sleep-time'))],
+      ['Most productive', esc(chipsByName('productive')[0] || '—')],
+      ['Making time for', joinOr(chipsByName('maketime'), '—')],
+      ['Timetable', files.length ? esc(files.map(function(f){ return f.name; }).join(', ')) : 'Not uploaded yet']
     ];
-    var school = segValue('school');
-    rows.push(['School / college', school === 'yes' ? fmtTime(document.getElementById('school-time').value) : (school === 'no' ? 'Not attending' : '—')]);
 
     var events = Array.prototype.slice.call(document.querySelectorAll('.event-item')).map(function(row){
       var name = row.querySelector('.event-name').value.trim();
+      if(!name) return null;
       var date = row.querySelector('.event-date').value;
-      return name ? (name + (date ? ' — ' + fmtDate(date) : '')) : null;
+      var imp = chipVals(row.querySelector('.event-imp'))[0];
+      return esc(name) + (date ? ' — ' + fmtDate(date) : '') + (imp ? ' (' + esc(imp) + ')' : '');
     }).filter(Boolean);
-    rows.push(['Upcoming events', events.length ? events.join(', ') : 'None added']);
+    rows.push(['Upcoming events', events.length ? events.join('<br>') : 'None added']);
+    rows.push(['Due’s control', controlLabel(document.getElementById('control').value)]);
+    rows.push(['If a plan slips', esc(chipsByName('fallback')[0] || '—')]);
+    rows.push(['Reminders', esc(chipsByName('reminders')[0] || '—')]);
 
     summary.innerHTML = rows.map(function(r){
       return '<div class="summary-row"><span class="s-label">' + r[0] + '</span><span class="s-value">' + r[1] + '</span></div>';
@@ -927,7 +1159,7 @@
   });
 
   document.getElementById('steps').addEventListener('keydown', function(e){
-    if(e.key === 'Enter' && e.target.tagName === 'INPUT'){
+    if(e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'range'){
       e.preventDefault();
       nextBtn.click();
     }
