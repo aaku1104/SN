@@ -82,8 +82,8 @@ export default function SettingsPage() {
               </div>
               <div className="field-row">
                 <div>
-                  <div className="field-label">Voice responses from Nova</div>
-                  <div className="field-hint">Nova replies out loud, not just on screen</div>
+                  <div className="field-label">Voice responses from Due</div>
+                  <div className="field-hint">Due replies out loud, not just on screen</div>
                 </div>
                 <Switch />
               </div>
